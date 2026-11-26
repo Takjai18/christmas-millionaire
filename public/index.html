@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <!-- Co-Host Sync (WebRTC PeerJS + QR Code, static-host friendly with graceful offline fallback) -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <!-- Co-Host sync uses this site's WebSocket. QR Code is for the stage phone. -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     :root {
@@ -1955,13 +1954,13 @@
     // Main UI + Co-Host Sync Controller
     (() => {
       const STORAGE_KEY = "christmas_millionaire_state_v1";
-      const PEER_PREFIX = "cmill-sync-";
 
       let syncRole = "standalone"; // 'standalone' | 'host' | 'cohost'
       let showCohostSpoiler = true;
-      let peer = null;
-      let hostConns = [];
-      let cohostConn = null;
+      let syncSocket = null;
+      let syncGeneration = 0;
+      let socketOpen = false;
+      let cohostCount = 0;
       let currentRoomCode = "";
       let activeLifelineOverlay = null; // null | 'team' | 'pastor'
       let heartbeatTimer = null;
@@ -2004,8 +2003,10 @@
       }
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && (engine.screen === "play" || syncRole !== "standalone")) {
-          requestWakeLock();
+        if (document.visibilityState !== "visible") return;
+        if (engine.screen === "play" || syncRole !== "standalone") requestWakeLock();
+        if (syncRole !== "standalone" && currentRoomCode && !socketOpen) {
+          connectSync(syncRole, currentRoomCode);
         }
       });
 
@@ -2037,10 +2038,20 @@
         qTimeLeft = Number(engine.config.timerSec) || 0;
       }
 
-      // === CO-HOST SYNC ENGINE (PeerJS WebRTC DataChannel) ===
+      // === CO-HOST SYNC ENGINE (same-origin WebSocket; works on iPhone) ===
+      function sendSync(msg) {
+        if (!syncSocket || syncSocket.readyState !== WebSocket.OPEN) return false;
+        try {
+          syncSocket.send(JSON.stringify(msg));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
       function broadcastSyncState() {
-        if (syncRole !== "host" || hostConns.length === 0) return;
-        const msg = {
+        if (syncRole !== "host") return;
+        sendSync({
           type: "SYNC_STATE",
           state: engine.exportSnapshot({
             qTimeLeft,
@@ -2049,23 +2060,13 @@
             llTimeLeft,
             llTimerRunning
           })
-        };
-        hostConns = hostConns.filter(c => c && c.open);
-        hostConns.forEach(conn => {
-          try { conn.send(msg); } catch (_) {}
         });
       }
 
       function sendCohostCommand(cmd, payload = {}) {
         if (syncRole !== "cohost") return false;
-        if (!cohostConn || !cohostConn.open) {
+        if (!sendSync({ type: "CMD", cmd, payload })) {
           showToast("⚠️ 尚未連線至後台主電腦，請稍候或重新掃描 QR Code");
-          return true;
-        }
-        try {
-          cohostConn.send({ type: "CMD", cmd, payload });
-        } catch (_) {
-          showToast("⚠️ 指令傳送失敗，請檢查 Wi-Fi");
         }
         return true;
       }
@@ -2079,18 +2080,19 @@
         cohostBanner.classList.remove("active", "disconnected");
 
         if (syncRole === "host") {
-          const count = hostConns.filter(c => c && c.open).length;
           navBadge.classList.add("visible");
-          if (count > 0) {
-            navBadge.textContent = `🟢 Co-Host 已連線 (${count})`;
-            if (hostStatus) hostStatus.textContent = `🟢 台前 Co-Host 已連線（${count} 部裝置）`;
+          if (cohostCount > 0) {
+            navBadge.textContent = `🟢 Co-Host 已連線 (${cohostCount})`;
+            if (hostStatus) hostStatus.textContent = `🟢 台前 Co-Host 已連線（${cohostCount} 部裝置）`;
           } else {
             navBadge.classList.add("waiting");
             navBadge.textContent = `🟡 等待台前掃碼 (${currentRoomCode})`;
-            if (hostStatus) hostStatus.textContent = "🟡 等待台前主持掃描 QR Code 連線…";
+            if (hostStatus) hostStatus.textContent = socketOpen
+              ? "🟡 等待台前主持掃描 QR Code 連線…"
+              : "🟡 正在連接同步房間…";
           }
         } else if (syncRole === "cohost") {
-          const ok = !!(cohostConn && cohostConn.open);
+          const ok = socketOpen;
           navBadge.classList.add("visible");
           cohostBanner.classList.add("active");
           if (ok) {
@@ -2112,14 +2114,71 @@
         return code;
       }
 
-      function startHostSyncSession() {
-        if (typeof Peer === "undefined") {
-          showToast("⚠️ 無法載入同步元件，請確認已連接互聯網");
+      function connectSync(role, code) {
+        const generation = syncGeneration;
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        let sock;
+        try {
+          sock = new WebSocket(`${proto}//${location.host}/sync?room=${encodeURIComponent(code)}&role=${role}`);
+        } catch (_) {
+          showToast("⚠️ 啟動同步失敗，請檢查網絡");
           return;
         }
+        syncSocket = sock;
+        socketOpen = false;
+        sock.onopen = () => {
+          if (syncSocket !== sock) return;
+          socketOpen = true;
+          updateSyncIndicators();
+          if (role === "host") {
+            broadcastSyncState();
+            showToast(`📡 主持同步已開啟！配對碼：${code}`);
+          } else {
+            showToast(`🟢 已連線至後台主電腦（${code}）`);
+          }
+        };
+        sock.onmessage = (event) => {
+          if (syncSocket !== sock) return;
+          let data;
+          try { data = JSON.parse(event.data); } catch (_) { return; }
+          if (!data || typeof data !== "object") return;
+          if (data.type === "PRESENCE" && syncRole === "host") {
+            const next = Number(data.cohosts) || 0;
+            if (next > cohostCount) showToast("🟢 台前 Co-Host 已連線！");
+            else if (next < cohostCount) showToast("⚠️ 台前 Co-Host 已離線");
+            cohostCount = next;
+            updateSyncIndicators();
+            if (next > 0) broadcastSyncState();
+            return;
+          }
+          if (data.type === "CMD" && syncRole === "host") {
+            executeAuthoritativeCommand(data.cmd, data.payload || {});
+            return;
+          }
+          if (data.type === "SYNC_STATE" && data.state && syncRole === "cohost") {
+            applyRemoteSnapshot(data.state);
+          }
+        };
+        sock.onclose = () => {
+          if (syncSocket !== sock) return;
+          socketOpen = false;
+          if (syncRole === "host") cohostCount = 0;
+          updateSyncIndicators();
+          if (generation !== syncGeneration || syncRole !== role || currentRoomCode !== code) return;
+          setTimeout(() => {
+            if (generation === syncGeneration && syncRole === role && currentRoomCode === code) {
+              connectSync(role, code);
+            }
+          }, 1200);
+        };
+        sock.onerror = () => {};
+      }
+
+      function startHostSyncSession() {
         stopSyncSession(false);
         syncRole = "host";
         currentRoomCode = genRoomCode();
+        cohostCount = 0;
         $("qrStage").classList.remove("hidden");
         $("btnStartHostSync").classList.add("hidden");
         $("btnStopHostSync").classList.remove("hidden");
@@ -2135,53 +2194,15 @@
           qrBox.textContent = joinUrl;
         }
         $("btnCopySyncUrl").dataset.url = joinUrl;
-
-        try {
-          peer = new Peer(PEER_PREFIX + currentRoomCode);
-          peer.on("open", () => {
-            requestWakeLock();
-            updateSyncIndicators();
-            showToast(`📡 主持同步已開啟！配對碼：${currentRoomCode}`);
-          });
-          peer.on("connection", (conn) => {
-            conn.on("open", () => {
-              hostConns.push(conn);
-              updateSyncIndicators();
-              broadcastSyncState();
-              showToast("🟢 台前 Co-Host 已連線！");
-            });
-            conn.on("data", (data) => {
-              if (!data || typeof data !== "object") return;
-              if (data.type === "PING") {
-                try { conn.send({ type: "PONG" }); } catch (_) {}
-                return;
-              }
-              if (data.type === "CMD") {
-                executeAuthoritativeCommand(data.cmd, data.payload || {});
-              }
-            });
-            conn.on("close", () => {
-              hostConns = hostConns.filter(c => c !== conn);
-              updateSyncIndicators();
-              showToast("⚠️ 台前 Co-Host 已離線");
-            });
-          });
-          peer.on("error", (err) => {
-            showToast(`⚠️ 同步連線錯誤：${err.type || "請重試"}`);
-          });
-        } catch (_) {
-          showToast("⚠️ 啟動同步失敗，請檢查網絡");
-        }
+        requestWakeLock();
+        updateSyncIndicators();
+        connectSync("host", currentRoomCode);
       }
 
       function joinAsCohost(rawCode) {
         const code = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (code.length < 4) {
           showToast("⚠️ 請輸入正確的 6 位配對碼");
-          return;
-        }
-        if (typeof Peer === "undefined") {
-          showToast("⚠️ 無法載入同步元件，請確認已連接互聯網");
           return;
         }
         stopSyncSession(false);
@@ -2191,51 +2212,28 @@
         requestWakeLock();
         updateSyncIndicators();
         $("syncModal").classList.remove("open");
-
-        try {
-          peer = new Peer();
-          peer.on("open", () => {
-            cohostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
-            cohostConn.on("open", () => {
-              updateSyncIndicators();
-              showToast(`🟢 已連線至後台主電腦（${code}）`);
-              clearInterval(heartbeatTimer);
-              heartbeatTimer = setInterval(() => {
-                if (cohostConn && cohostConn.open) {
-                  try { cohostConn.send({ type: "PING" }); } catch (_) {}
-                }
-              }, 5000);
-            });
-            cohostConn.on("data", (data) => {
-              if (!data || typeof data !== "object") return;
-              if (data.type === "SYNC_STATE" && data.state) {
-                applyRemoteSnapshot(data.state);
-              }
-            });
-            cohostConn.on("close", () => {
-              updateSyncIndicators();
-              showToast("⚠️ 與主電腦連線中斷");
-            });
-            cohostConn.on("error", () => {
-              updateSyncIndicators();
-            });
-          });
-          peer.on("error", (err) => {
-            updateSyncIndicators();
-            showToast(`⚠️ 無法連線至房間 ${code}（${err.type || "請檢查配對碼"}）`);
-          });
-        } catch (_) {
-          showToast("⚠️ Co-Host 連線初始化失敗");
-        }
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = setInterval(() => {
+          if (syncRole === "cohost") sendSync({ type: "PING" });
+        }, 5000);
+        connectSync("cohost", code);
       }
 
       function stopSyncSession(notify = true) {
         clearInterval(heartbeatTimer);
         heartbeatTimer = null;
-        hostConns.forEach(c => { try { c.close(); } catch (_) {} });
-        hostConns = [];
-        if (cohostConn) { try { cohostConn.close(); } catch (_) {} cohostConn = null; }
-        if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+        syncGeneration += 1;
+        socketOpen = false;
+        cohostCount = 0;
+        const sock = syncSocket;
+        syncSocket = null;
+        if (sock) {
+          sock.onopen = null;
+          sock.onmessage = null;
+          sock.onclose = null;
+          sock.onerror = null;
+          try { sock.close(); } catch (_) {}
+        }
         syncRole = "standalone";
         currentRoomCode = "";
         $("qrStage").classList.add("hidden");
