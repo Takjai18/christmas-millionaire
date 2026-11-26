@@ -1,12 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-HK"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>彼得團聖誕百萬富翁 · 聖誕節常識問答比賽</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&amp;display=swap" rel="stylesheet">
-  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <!-- Co-Host Sync (WebRTC PeerJS + QR Code, static-host friendly with graceful offline fallback) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     :root {
       --bg-page: #040817;
@@ -110,6 +113,25 @@
       -webkit-text-fill-color: transparent;
     }
 
+    .sync-status-dot {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6EE7B7;
+    }
+    .sync-status-dot.visible { display: inline-flex; }
+    .sync-status-dot.waiting {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #FDE68A;
+    }
+
     .nav-actions {
       display: flex;
       align-items: center;
@@ -143,15 +165,44 @@
 
     .nav-btn:active { transform: translateY(0); }
     .nav-btn.host-btn { border-color: var(--accent-cyan); color: var(--accent-cyan); }
-    .nav-btn.dev-btn {
-      background: var(--accent-gold);
-      border-color: #FFF3B0;
-      color: #090E21;
-      font-weight: 900;
-      box-shadow: 0 0 16px rgba(255, 184, 0, 0.35);
-    }
-    .nav-btn.dev-btn:hover { background: #FFCA3A; color: #090E21; }
+    .nav-btn.sync-btn { border-color: rgba(16, 185, 129, 0.65); color: #6EE7B7; }
     .nav-btn.muted { border-color: rgba(239, 68, 68, 0.65); color: #FCA5A5; }
+
+    /* Co-Host Mode Top Banner (ONLY visible on Stage Co-Host Laptop/iPad) */
+    .cohost-banner {
+      position: relative;
+      z-index: 19;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 8px 20px;
+      background: linear-gradient(90deg, rgba(6, 78, 59, 0.92), rgba(15, 23, 42, 0.94));
+      border-bottom: 1.5px solid rgba(16, 185, 129, 0.65);
+      color: #ECFDF5;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .cohost-banner.active { display: flex; }
+    .cohost-banner.disconnected {
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.94), rgba(15, 23, 42, 0.94));
+      border-bottom-color: rgba(239, 68, 68, 0.75);
+    }
+
+    .cohost-ans-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      margin-left: 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid #34D399;
+      color: #A7F3D0;
+      flex-shrink: 0;
+    }
 
     /* Main Container */
     .app-shell {
@@ -942,6 +993,36 @@
 
     .host-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 
+    /* Sync QR Box */
+    .qr-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      text-align: center;
+    }
+
+    .qr-box {
+      padding: 14px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      display: inline-block;
+      min-width: 220px;
+      min-height: 220px;
+    }
+
+    .room-code-big {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: var(--accent-gold);
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -986,17 +1067,27 @@
     <button class="brand" id="brandHomeBtn" title="返回開場畫面">
       <span class="brand-icon">💎</span>
       <span class="brand-title">彼得團聖誕百萬富翁</span>
+      <span class="sync-status-dot" id="navSyncBadge">🟢 主持同步中</span>
     </button>
 
     <div class="nav-actions">
+      <button class="nav-btn sync-btn" id="btnSync" title="後台主電腦配對台前主持遙控">📡 主持同步</button>
       <button class="nav-btn" id="btnMute" title="開關原版音效">🔊 音效開</button>
       <button class="nav-btn" id="btnRules">📖 規則</button>
       <button class="nav-btn" id="btnSettings">⚙️ 設定/題庫</button>
       <button class="nav-btn host-btn" id="btnHost">🛠️ 主持後台</button>
-      
       <button class="nav-btn" id="btnRestart">🔄 重開</button>
     </div>
   </header>
+
+  <!-- Co-Host Private Control Strip (ONLY shown on Stage Host's Laptop/iPad) -->
+  <div class="cohost-banner" id="cohostBanner">
+    <div id="cohostBannerText">📡 Co-Host 台前遙控模式已連線（本機已自動靜音，音效由後台主電腦輸出至禮堂音響）</div>
+    <div class="action-group">
+      <button class="mini-ctrl" id="btnToggleSpoiler" style="border-color:#34D399; color:#A7F3D0;">👁️ 顯示正解提示：開</button>
+      <button class="mini-ctrl" id="btnDisconnectCohost" style="border-color:#FCA5A5; color:#FCA5A5;">斷開連線</button>
+    </div>
+  </div>
 
   <main class="app-shell">
     <!-- Authentic Original TV Show Title Screen -->
@@ -1006,41 +1097,39 @@
         <svg class="tv-medallion-svg" viewBox="0 0 500 500" aria-label="百萬富翁經典徽章">
           <defs>
             <radialGradient id="medallionCore" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#3B82F6"></stop>
-              <stop offset="32%" stop-color="#1E3A8A"></stop>
-              <stop offset="68%" stop-color="#1E1B4B"></stop>
-              <stop offset="100%" stop-color="#050919"></stop>
+              <stop offset="0%" stop-color="#3B82F6" />
+              <stop offset="32%" stop-color="#1E3A8A" />
+              <stop offset="68%" stop-color="#1E1B4B" />
+              <stop offset="100%" stop-color="#050919" />
             </radialGradient>
             <linearGradient id="goldBezel" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#FFF7CC"></stop>
-              <stop offset="35%" stop-color="#FFB800"></stop>
-              <stop offset="68%" stop-color="#B45309"></stop>
-              <stop offset="100%" stop-color="#FFE082"></stop>
+              <stop offset="0%" stop-color="#FFF7CC" />
+              <stop offset="35%" stop-color="#FFB800" />
+              <stop offset="68%" stop-color="#B45309" />
+              <stop offset="100%" stop-color="#FFE082" />
             </linearGradient>
             <linearGradient id="cyanBezel" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#BAE6FD"></stop>
-              <stop offset="50%" stop-color="#38BDF8"></stop>
-              <stop offset="100%" stop-color="#1D4ED8"></stop>
+              <stop offset="0%" stop-color="#BAE6FD" />
+              <stop offset="50%" stop-color="#38BDF8" />
+              <stop offset="100%" stop-color="#1D4ED8" />
             </linearGradient>
-            <path id="topArc" d="M 86,250 A 164,164 0 1,1 414,250"></path>
-            <path id="botArc" d="M 414,250 A 164,164 0 1,1 86,250"></path>
+            <path id="topArc" d="M 86,250 A 164,164 0 1,1 414,250" />
+            <path id="botArc" d="M 414,250 A 164,164 0 1,1 86,250" />
           </defs>
 
-          <!-- Outer metallic rings -->
-          <circle cx="250" cy="250" r="236" fill="#060B22" stroke="url(#goldBezel)" stroke-width="8"></circle>
-          <circle cx="250" cy="250" r="224" fill="none" stroke="url(#cyanBezel)" stroke-width="3" stroke-opacity="0.85"></circle>
-          <circle cx="250" cy="250" r="208" fill="url(#medallionCore)" stroke="#60A5FA" stroke-width="2"></circle>
+          <circle cx="250" cy="250" r="236" fill="#060B22" stroke="url(#goldBezel)" stroke-width="8" />
+          <circle cx="250" cy="250" r="224" fill="none" stroke="url(#cyanBezel)" stroke-width="3" stroke-opacity="0.85" />
+          <circle cx="250" cy="250" r="208" fill="url(#medallionCore)" stroke="#60A5FA" stroke-width="2" />
 
-          <!-- Rotating starburst rays & classic $ / ? radial ring -->
           <g class="spin-slow" opacity="0.45">
             <g stroke="#38BDF8" stroke-width="1.5">
-              <line x1="250" y1="48" x2="250" y2="452"></line>
-              <line x1="48" y1="250" x2="452" y2="250"></line>
-              <line x1="107" y1="107" x2="393" y2="393"></line>
-              <line x1="393" y1="107" x2="107" y2="393"></line>
+              <line x1="250" y1="48" x2="250" y2="452" />
+              <line x1="48" y1="250" x2="452" y2="250" />
+              <line x1="107" y1="107" x2="393" y2="393" />
+              <line x1="393" y1="107" x2="107" y2="393" />
             </g>
-            <circle cx="250" cy="250" r="142" fill="none" stroke="#FFB800" stroke-width="1.8" stroke-dasharray="10 10"></circle>
-            <circle cx="250" cy="250" r="110" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 8"></circle>
+            <circle cx="250" cy="250" r="142" fill="none" stroke="#FFB800" stroke-width="1.8" stroke-dasharray="10 10" />
+            <circle cx="250" cy="250" r="110" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 8" />
             <g fill="#FFE082" font-size="22" font-weight="900" text-anchor="middle" dominant-baseline="central">
               <text x="250" y="92">$</text>
               <text x="250" y="408">$</text>
@@ -1053,7 +1142,6 @@
             </g>
           </g>
 
-          <!-- Curved Broadcast Ring Typography -->
           <text fill="#E0F2FE" font-size="21" font-weight="900" letter-spacing="6">
             <textPath href="#topArc" startOffset="50%" text-anchor="middle">WHO WANTS TO BE A</textPath>
           </text>
@@ -1061,12 +1149,10 @@
             <textPath href="#botArc" startOffset="50%" text-anchor="middle">MILLIONAIRE</textPath>
           </text>
 
-          <!-- Decorative diamonds -->
-          <polygon points="250,18 258,28 250,38 242,28" fill="#FFB800"></polygon>
-          <polygon points="250,462 258,472 250,482 242,472" fill="#FFB800"></polygon>
+          <polygon points="250,18 258,28 250,38 242,28" fill="#FFB800" />
+          <polygon points="250,462 258,472 250,482 242,472" fill="#FFB800" />
         </svg>
 
-        <!-- Center Metallic Ribbon -->
         <div class="tv-ribbon-outer">
           <div class="tv-ribbon-inner">
             <div class="tv-ribbon-main">彼得團聖誕百萬富翁</div>
@@ -1088,7 +1174,6 @@
     <!-- Main Big-Screen Game Stage -->
     <section class="game-stage hidden" id="gameStage">
       <div class="main-arena">
-        <!-- Arena HUD -->
         <div class="arena-hud">
           <div class="level-info">
             <div class="level-kicker" id="levelKicker">第 1 關 / 共 12 關</div>
@@ -1110,7 +1195,6 @@
           </div>
         </div>
 
-        <!-- Question Hex Banner -->
         <div class="question-wrap">
           <div class="hex-line"></div>
           <div class="question-hex-outer" id="questionHexOuter">
@@ -1121,10 +1205,8 @@
           </div>
         </div>
 
-        <!-- Options Hex Grid -->
         <div class="options-grid" id="optionsGrid"></div>
 
-        <!-- Bottom Stage Controls -->
         <div class="stage-actions">
           <div class="action-group">
             <button class="stage-btn" id="btnPrevQ">⬅ 上一題</button>
@@ -1132,14 +1214,13 @@
           </div>
 
           <div class="action-group">
-            <button class="stage-btn direct-btn" id="btnDirectReveal" title="適合 6 組同時舉牌後直接公佈答案">✨ 直接揭曉答案</button>
+            <button class="stage-btn direct-btn" id="btnDirectReveal" title="適合多組同時舉牌後直接公佈答案">✨ 直接揭曉答案</button>
             <button class="stage-btn reveal-btn hidden" id="btnConfirmReveal">🔔 鎖定揭曉 (Enter)</button>
             <button class="stage-btn next-btn" id="btnNextQ">下一關 ➔</button>
           </div>
         </div>
       </div>
 
-      <!-- Right Side Money Tree -->
       <aside class="money-tree" aria-label="獎金階梯">
         <div class="tree-header">💰 百萬獎金階梯</div>
         <div class="tree-list" id="moneyTreeList"></div>
@@ -1151,7 +1232,7 @@
     </section>
   </main>
 
-  <!-- Lifeline Overlay (問團友 15s / 問牧者) -->
+  <!-- Lifeline Overlay -->
   <div class="lifeline-overlay" id="lifelineOverlay" role="dialog" aria-modal="true">
     <div class="lifeline-card">
       <div class="lifeline-card-title" id="llOverlayTitle">👥 問團友 · 討論時間</div>
@@ -1175,6 +1256,47 @@
     </div>
   </div>
 
+  <!-- Host Sync (Co-Host Pairing) Modal -->
+  <div class="modal-backdrop" id="syncModal" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="width: min(640px, 96vw);">
+      <div class="modal-head">
+        <div class="modal-title">📡 主持同步模式（後台大銀幕 ↔ 台前 Co-Host）</div>
+        <button class="close-x" data-close="syncModal">✕</button>
+      </div>
+
+      <div class="setting-section">
+        <h3>🖥️ 步驟 1：後台駁投影機主電腦開啟同步</h3>
+        <p style="color: #CBD5E1; font-size: 0.9rem; line-height: 1.65; margin-bottom: 14px;">
+          後台主電腦負責<strong>投影大銀幕</strong>及經 <strong>X32 輸出原版音效</strong>；台前主持用自己電腦／iPad 掃描 QR Code 即可成為 <strong>Co-Host</strong>，即時遙控選題、鎖定、揭曉、錦囊與計時器（台前機自動靜音，並可私密預覽正解提示）。
+        </p>
+        <div class="action-group" id="syncHostStartWrap">
+          <button class="stage-btn next-btn" id="btnStartHostSync">🚀 開啟主持同步並產生 QR Code</button>
+          <button class="stage-btn hidden" id="btnStopHostSync" style="border-color:#EF4444; color:#FCA5A5;">停止同步房間</button>
+        </div>
+
+        <div class="qr-stage hidden" id="qrStage" style="margin-top: 14px;">
+          <div style="font-weight: 800; color: #6EE7B7;" id="syncHostStatusText">🟡 正在建立同步房間…</div>
+          <div class="qr-box" id="syncQrContainer"></div>
+          <div>
+            <div style="font-size: 0.82rem; color: #94A3B8; margin-bottom: 2px;">同步配對碼</div>
+            <div class="room-code-big" id="syncRoomCode">------</div>
+          </div>
+          <div class="action-group">
+            <button class="stage-btn" id="btnCopySyncUrl">📋 複製 Co-Host 連結</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <h3>💻 或：手動輸入配對碼加入成為 Co-Host</h3>
+        <div class="form-row">
+          <input type="text" id="inputJoinCode" placeholder="輸入 6 位配對碼（例如 X7K9P2）" style="flex:1; text-transform:uppercase; font-family:var(--font-mono); letter-spacing:0.12em;" />
+          <button class="stage-btn direct-btn" id="btnManualJoinCohost">連線成為 Co-Host</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Rules Modal -->
   <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true">
     <div class="modal-panel">
@@ -1185,20 +1307,20 @@
       <div class="setting-section">
         <h3>🎯 玩法概要（大銀幕主持版）</h3>
         <p style="line-height: 1.75; color: #E2E8F0;">
-          • 共設 <strong>12 關</strong>，由 $100 遞增至 <strong>$1,000,000</strong>；第 6 關（$5,000）及第 10 關（$100,000）為 <strong>★ 安全保障位</strong>。<br>
-          • 現場由工作人員記錄各組累積獎金並口頭公佈；如遇同分，可隨時切換右下方<strong>「終極決勝局」</strong>加碼題。<br>
-          • <strong>三個救援錦囊</strong>（預設可無限重用）：<strong>50:50 五五波</strong>（隨機刪走 2 個錯答案）、<strong>問團友</strong>（開啟 15 秒倒數討論）、<strong>問牧者</strong>（導師提示時間）。<br>
-          • 支援兩種揭曉方式：點擊選項鎖定（播緊張鎖定音效）後再按「鎖定揭曉」；或各組同時舉牌後按<strong>「直接揭曉答案」</strong>。
+          • 共設 <strong>12 關</strong>，由 $100 遞增至 <strong>$1,000,000</strong>；第 6 關（$5,000）及第 10 關（$100,000）為 <strong>★ 安全保障位</strong>。<br />
+          • 現場由工作人員記錄各組累積獎金並口頭公佈；如遇同分，可隨時切換右下方<strong>「終極決勝局」</strong>加碼題。<br />
+          • <strong>三個救援錦囊</strong>（預設可無限重用）：<strong>50:50 五五波</strong>（隨機刪走 2 個錯答案）、<strong>問團友</strong>（開啟 15 秒倒數討論）、<strong>問牧者</strong>（導師提示時間）。<br />
+          • 支援<strong>「📡 主持同步」</strong>：後台主電腦投影及出聲，台前主持掃描 QR Code 用自己電腦／iPad 遙控全場。
         </p>
       </div>
       <div class="setting-section">
         <h3>⌨️ 主持與無線簡報筆快捷鍵</h3>
         <p style="line-height: 1.8; color: #CBD5E1; font-size: 0.92rem;">
-          • <strong>A / B / C / D</strong> 或 <strong>1 / 2 / 3 / 4</strong>：鎖定對應選項<br>
-          • <strong>Enter</strong>：揭曉答案（若未鎖定則直接揭曉）<br>
-          • <strong>Space</strong>：開始／暫停每題倒數計時<br>
-          • <strong>→ / ←</strong>：下一題／上一題<br>
-          • <strong>5</strong>：使用 50:50 五五波<br>
+          • <strong>A / B / C / D</strong> 或 <strong>1 / 2 / 3 / 4</strong>：鎖定對應選項<br />
+          • <strong>Enter</strong>：揭曉答案（若未鎖定則直接揭曉）<br />
+          • <strong>Space</strong>：開始／暫停每題倒數計時<br />
+          • <strong>→ / ←</strong>：下一題／上一題<br />
+          • <strong>5</strong>：使用 50:50 五五波<br />
           • <strong>Esc</strong>：關閉彈窗或錦囊倒數畫面
         </p>
       </div>
@@ -1236,11 +1358,11 @@
         </div>
         <div class="form-row">
           <label for="chkAutoTimer">轉入新題目時自動開始倒數</label>
-          <input type="checkbox" id="chkAutoTimer" style="width: 20px; height: 20px;">
+          <input type="checkbox" id="chkAutoTimer" style="width: 20px; height: 20px;" />
         </div>
         <div class="form-row">
           <label for="chkUnlimitedLife">救援錦囊無限次使用（適合多組共用）</label>
-          <input type="checkbox" id="chkUnlimitedLife" style="width: 20px; height: 20px;">
+          <input type="checkbox" id="chkUnlimitedLife" style="width: 20px; height: 20px;" />
         </div>
         <div class="form-row">
           <label for="selAudioMode">音效來源模式</label>
@@ -1299,7 +1421,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Safe Storage wrapper (Safari Private Browsing & quota-safe)
     const safeStorage = (() => {
       const mem = {};
       return {
@@ -1375,14 +1496,6 @@
       }
     };
 
-    const AUDIO_FILES = [
-      "opening.wav", "lets_play.wav", "lets_play_million.wav",
-      "q_low.wav", "q_mid.wav", "q_high.wav", "q_million.wav",
-      "final_mid.wav", "final_million.wav",
-      "win_low.wav", "win_safe.wav", "win_high.wav", "win_million.wav",
-      "lose.wav", "lose_million.wav",
-      "lifeline_5050.wav", "lifeline_audience.wav", "lifeline_timer.wav"
-    ];
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -1418,6 +1531,49 @@
           audioMode: "original",
           muted: false
         };
+      }
+
+      exportSnapshot(extra = {}) {
+        return {
+          version: this.version,
+          screen: this.screen,
+          mode: this.mode,
+          index: this.index,
+          phase: this.phase,
+          selectedIndex: this.selectedIndex,
+          eliminated: [...this.eliminated],
+          passedLevels: Array.from(this.passedLevels),
+          lifelinesUsedThisQ: { ...this.lifelinesUsedThisQ },
+          lifelinesUsedGlobal: { ...this.lifelinesUsedGlobal },
+          config: {
+            timerSec: this.config.timerSec,
+            autoTimer: this.config.autoTimer,
+            unlimitedLifelines: this.config.unlimitedLifelines
+          },
+          banks: this.banks,
+          ...extra
+        };
+      }
+
+      applySnapshot(snap) {
+        if (!snap || typeof snap !== "object") return false;
+        if (snap.banks && snap.banks.A && snap.banks.B) this.banks = deepClone(snap.banks);
+        if (snap.version === "A" || snap.version === "B") this.version = snap.version;
+        if (snap.screen === "title" || snap.screen === "play") this.screen = snap.screen;
+        if (snap.mode === "main" || snap.mode === "tiebreaker") this.mode = snap.mode;
+        if (Number.isInteger(snap.index)) this.index = snap.index;
+        if (snap.phase === "question" || snap.phase === "locked" || snap.phase === "revealed") this.phase = snap.phase;
+        this.selectedIndex = Number.isInteger(snap.selectedIndex) ? snap.selectedIndex : null;
+        this.eliminated = Array.isArray(snap.eliminated) ? [...snap.eliminated] : [];
+        this.passedLevels = new Set(Array.isArray(snap.passedLevels) ? snap.passedLevels : []);
+        if (snap.lifelinesUsedThisQ) this.lifelinesUsedThisQ = { ...snap.lifelinesUsedThisQ };
+        if (snap.lifelinesUsedGlobal) this.lifelinesUsedGlobal = { ...snap.lifelinesUsedGlobal };
+        if (snap.config) {
+          this.config.timerSec = Number(snap.config.timerSec) || 0;
+          this.config.autoTimer = !!snap.config.autoTimer;
+          this.config.unlimitedLifelines = !!snap.config.unlimitedLifelines;
+        }
+        return true;
       }
 
       getActiveBank() {
@@ -1636,12 +1792,17 @@
 
     // Hybrid Audio Engine: Original Millionaire audio/*.wav with automatic Web Audio API fallback
     class SoundController {
-      constructor(engine) {
+      constructor(engine, isCoHostFn) {
         this.engine = engine;
+        this.isCoHostFn = isCoHostFn || (() => false);
         this.currentBgm = null;
         this.currentSfx = null;
         this.audioCache = {};
         this.ctx = null;
+      }
+
+      isSilent() {
+        return this.engine.config.muted || this.isCoHostFn();
       }
 
       getAudioCtx() {
@@ -1674,7 +1835,7 @@
       }
 
       playFile(name, { loop = false, isBgm = false, fallbackType = "chime" } = {}) {
-        if (this.engine.config.muted) return;
+        if (this.isSilent()) return;
         if (isBgm) this.stopBgm();
         else if (this.currentSfx) {
           try { this.currentSfx.pause(); this.currentSfx.currentTime = 0; } catch (_) {}
@@ -1739,7 +1900,7 @@
       }
 
       playTick(urgent = false) {
-        if (this.engine.config.muted) return;
+        if (this.isSilent()) return;
         const ctx = this.getAudioCtx();
         if (!ctx) return;
         const osc = ctx.createOscillator();
@@ -1754,6 +1915,7 @@
       }
 
       playSynth(type) {
+        if (this.isSilent()) return;
         const ctx = this.getAudioCtx();
         if (!ctx) return;
         const now = ctx.currentTime;
@@ -1790,14 +1952,25 @@
       }
     }
 
-    // Main UI Controller
+    // Main UI + Co-Host Sync Controller
     (() => {
       const STORAGE_KEY = "christmas_millionaire_state_v1";
+      const PEER_PREFIX = "cmill-sync-";
+
+      let syncRole = "standalone"; // 'standalone' | 'host' | 'cohost'
+      let showCohostSpoiler = true;
+      let peer = null;
+      let hostConns = [];
+      let cohostConn = null;
+      let currentRoomCode = "";
+      let activeLifelineOverlay = null; // null | 'team' | 'pastor'
+      let heartbeatTimer = null;
+
       const engine = new MillionaireEngine(DEFAULT_BANKS);
-      const sound = new SoundController(engine);
+      const sound = new SoundController(engine, () => syncRole === "cohost");
       let wakeLock = null;
 
-      // Tracked Timers (prevents stale setTimeout callbacks / audio overlap)
+      // Tracked Timers
       let qTimerInterval = null;
       let qTimeLeft = 15;
       let qTimerRunning = false;
@@ -1826,19 +1999,18 @@
 
       async function requestWakeLock() {
         try {
-          if ("wakeLock" in navigator) {
-            wakeLock = await navigator.wakeLock.request("screen");
-          }
+          if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
         } catch (_) {}
       }
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && engine.screen === "play") {
+        if (document.visibilityState === "visible" && (engine.screen === "play" || syncRole !== "standalone")) {
           requestWakeLock();
         }
       });
 
       function persistState() {
+        if (syncRole === "cohost") return; // Host is single source of truth
         const payload = {
           version: engine.version,
           mode: engine.mode,
@@ -1865,18 +2037,260 @@
         qTimeLeft = Number(engine.config.timerSec) || 0;
       }
 
+      // === CO-HOST SYNC ENGINE (PeerJS WebRTC DataChannel) ===
+      function broadcastSyncState() {
+        if (syncRole !== "host" || hostConns.length === 0) return;
+        const msg = {
+          type: "SYNC_STATE",
+          state: engine.exportSnapshot({
+            qTimeLeft,
+            qTimerRunning,
+            llOverlay: activeLifelineOverlay,
+            llTimeLeft,
+            llTimerRunning
+          })
+        };
+        hostConns = hostConns.filter(c => c && c.open);
+        hostConns.forEach(conn => {
+          try { conn.send(msg); } catch (_) {}
+        });
+      }
+
+      function sendCohostCommand(cmd, payload = {}) {
+        if (syncRole !== "cohost") return false;
+        if (!cohostConn || !cohostConn.open) {
+          showToast("⚠️ 尚未連線至後台主電腦，請稍候或重新掃描 QR Code");
+          return true;
+        }
+        try {
+          cohostConn.send({ type: "CMD", cmd, payload });
+        } catch (_) {
+          showToast("⚠️ 指令傳送失敗，請檢查 Wi-Fi");
+        }
+        return true;
+      }
+
+      function updateSyncIndicators() {
+        const navBadge = $("navSyncBadge");
+        const cohostBanner = $("cohostBanner");
+        const hostStatus = $("syncHostStatusText");
+
+        navBadge.classList.remove("visible", "waiting");
+        cohostBanner.classList.remove("active", "disconnected");
+
+        if (syncRole === "host") {
+          const count = hostConns.filter(c => c && c.open).length;
+          navBadge.classList.add("visible");
+          if (count > 0) {
+            navBadge.textContent = `🟢 Co-Host 已連線 (${count})`;
+            if (hostStatus) hostStatus.textContent = `🟢 台前 Co-Host 已連線（${count} 部裝置）`;
+          } else {
+            navBadge.classList.add("waiting");
+            navBadge.textContent = `🟡 等待台前掃碼 (${currentRoomCode})`;
+            if (hostStatus) hostStatus.textContent = "🟡 等待台前主持掃描 QR Code 連線…";
+          }
+        } else if (syncRole === "cohost") {
+          const ok = !!(cohostConn && cohostConn.open);
+          navBadge.classList.add("visible");
+          cohostBanner.classList.add("active");
+          if (ok) {
+            navBadge.textContent = `🟢 Co-Host (${currentRoomCode})`;
+            $("cohostBannerText").textContent = `📡 Co-Host 台前遙控中（房間 ${currentRoomCode} · 本機已自動靜音，音效由後台主電腦輸出）`;
+          } else {
+            navBadge.classList.add("waiting");
+            navBadge.textContent = "🔴 斷線重連中…";
+            cohostBanner.classList.add("disconnected");
+            $("cohostBannerText").textContent = "⚠️ 與後台主電腦連線中斷，正在嘗試重連…（後台同工仍可照常操作大銀幕）";
+          }
+        }
+      }
+
+      function genRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      }
+
+      function startHostSyncSession() {
+        if (typeof Peer === "undefined") {
+          showToast("⚠️ 無法載入同步元件，請確認已連接互聯網");
+          return;
+        }
+        stopSyncSession(false);
+        syncRole = "host";
+        currentRoomCode = genRoomCode();
+        $("qrStage").classList.remove("hidden");
+        $("btnStartHostSync").classList.add("hidden");
+        $("btnStopHostSync").classList.remove("hidden");
+        $("syncRoomCode").textContent = currentRoomCode;
+
+        const baseUrl = window.location.origin + window.location.pathname;
+        const joinUrl = `${baseUrl}?cohost=${currentRoomCode}`;
+        const qrBox = $("syncQrContainer");
+        qrBox.innerHTML = "";
+        if (typeof QRCode !== "undefined") {
+          new QRCode(qrBox, { text: joinUrl, width: 210, height: 210, colorDark: "#040817", colorLight: "#FFFFFF" });
+        } else {
+          qrBox.textContent = joinUrl;
+        }
+        $("btnCopySyncUrl").dataset.url = joinUrl;
+
+        try {
+          peer = new Peer(PEER_PREFIX + currentRoomCode);
+          peer.on("open", () => {
+            requestWakeLock();
+            updateSyncIndicators();
+            showToast(`📡 主持同步已開啟！配對碼：${currentRoomCode}`);
+          });
+          peer.on("connection", (conn) => {
+            conn.on("open", () => {
+              hostConns.push(conn);
+              updateSyncIndicators();
+              broadcastSyncState();
+              showToast("🟢 台前 Co-Host 已連線！");
+            });
+            conn.on("data", (data) => {
+              if (!data || typeof data !== "object") return;
+              if (data.type === "PING") {
+                try { conn.send({ type: "PONG" }); } catch (_) {}
+                return;
+              }
+              if (data.type === "CMD") {
+                executeAuthoritativeCommand(data.cmd, data.payload || {});
+              }
+            });
+            conn.on("close", () => {
+              hostConns = hostConns.filter(c => c !== conn);
+              updateSyncIndicators();
+              showToast("⚠️ 台前 Co-Host 已離線");
+            });
+          });
+          peer.on("error", (err) => {
+            showToast(`⚠️ 同步連線錯誤：${err.type || "請重試"}`);
+          });
+        } catch (_) {
+          showToast("⚠️ 啟動同步失敗，請檢查網絡");
+        }
+      }
+
+      function joinAsCohost(rawCode) {
+        const code = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (code.length < 4) {
+          showToast("⚠️ 請輸入正確的 6 位配對碼");
+          return;
+        }
+        if (typeof Peer === "undefined") {
+          showToast("⚠️ 無法載入同步元件，請確認已連接互聯網");
+          return;
+        }
+        stopSyncSession(false);
+        syncRole = "cohost";
+        currentRoomCode = code;
+        sound.stopAll();
+        requestWakeLock();
+        updateSyncIndicators();
+        $("syncModal").classList.remove("open");
+
+        try {
+          peer = new Peer();
+          peer.on("open", () => {
+            cohostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+            cohostConn.on("open", () => {
+              updateSyncIndicators();
+              showToast(`🟢 已連線至後台主電腦（${code}）`);
+              clearInterval(heartbeatTimer);
+              heartbeatTimer = setInterval(() => {
+                if (cohostConn && cohostConn.open) {
+                  try { cohostConn.send({ type: "PING" }); } catch (_) {}
+                }
+              }, 5000);
+            });
+            cohostConn.on("data", (data) => {
+              if (!data || typeof data !== "object") return;
+              if (data.type === "SYNC_STATE" && data.state) {
+                applyRemoteSnapshot(data.state);
+              }
+            });
+            cohostConn.on("close", () => {
+              updateSyncIndicators();
+              showToast("⚠️ 與主電腦連線中斷");
+            });
+            cohostConn.on("error", () => {
+              updateSyncIndicators();
+            });
+          });
+          peer.on("error", (err) => {
+            updateSyncIndicators();
+            showToast(`⚠️ 無法連線至房間 ${code}（${err.type || "請檢查配對碼"}）`);
+          });
+        } catch (_) {
+          showToast("⚠️ Co-Host 連線初始化失敗");
+        }
+      }
+
+      function stopSyncSession(notify = true) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+        hostConns.forEach(c => { try { c.close(); } catch (_) {} });
+        hostConns = [];
+        if (cohostConn) { try { cohostConn.close(); } catch (_) {} cohostConn = null; }
+        if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+        syncRole = "standalone";
+        currentRoomCode = "";
+        $("qrStage").classList.add("hidden");
+        $("btnStartHostSync").classList.remove("hidden");
+        $("btnStopHostSync").classList.add("hidden");
+        updateSyncIndicators();
+        renderAll();
+        if (notify) showToast("已關閉主持同步模式");
+      }
+
+      function applyRemoteSnapshot(snap) {
+        engine.applySnapshot(snap);
+        qTimeLeft = Number(snap.qTimeLeft) || 0;
+        qTimerRunning = !!snap.qTimerRunning;
+        activeLifelineOverlay = snap.llOverlay || null;
+        llTimeLeft = Number(snap.llTimeLeft) || 15;
+        llTimerRunning = !!snap.llTimerRunning;
+
+        // Reflect lifeline overlay on Co-Host screen
+        const overlay = $("lifelineOverlay");
+        if (activeLifelineOverlay === "team") {
+          $("llOverlayTitle").textContent = "👥 問團友 · 15 秒討論時間";
+          $("llOverlaySub").textContent = "全組團友可即時討論 15 秒，時間到請立即作答！";
+          $("llOverlayClock").classList.remove("hidden");
+          $("llOverlayClock").textContent = String(Math.max(0, llTimeLeft));
+          $("llOverlayClock").classList.toggle("danger", llTimeLeft <= 3 && llTimeLeft > 0);
+          $("btnLlClockToggle").classList.remove("hidden");
+          $("btnLlClockToggle").textContent = llTimerRunning ? "⏸ 暫停" : "▶ 繼續";
+          overlay.classList.add("open");
+        } else if (activeLifelineOverlay === "pastor") {
+          $("llOverlayTitle").textContent = "🙏 問牧者 · 導師提示時間";
+          $("llOverlaySub").textContent = "邀請牧者或導師為本組提供一個關鍵提示！";
+          $("llOverlayClock").classList.add("hidden");
+          $("btnLlClockToggle").classList.add("hidden");
+          overlay.classList.add("open");
+        } else {
+          overlay.classList.remove("open");
+        }
+        renderAll();
+      }
+
       // Main Question Timer
       function stopQTimer() {
         clearInterval(qTimerInterval);
         qTimerInterval = null;
         qTimerRunning = false;
         renderTimer();
+        broadcastSyncState();
       }
 
       function resetQTimer() {
         stopQTimer();
         qTimeLeft = Number(engine.config.timerSec) || 0;
         renderTimer();
+        broadcastSyncState();
       }
 
       function toggleQTimer() {
@@ -1890,11 +2304,13 @@
           if (qTimeLeft <= 0) qTimeLeft = Number(engine.config.timerSec);
           qTimerRunning = true;
           renderTimer();
+          broadcastSyncState();
           qTimerInterval = setInterval(() => {
             qTimeLeft--;
             if (qTimeLeft > 0) {
               sound.playTick(qTimeLeft <= 3);
               renderTimer();
+              broadcastSyncState();
             } else {
               qTimeLeft = 0;
               stopQTimer();
@@ -1922,17 +2338,19 @@
         toggleBtn.textContent = qTimerRunning ? "⏸ 暫停" : "▶ 開始";
       }
 
-      // Lifeline Overlay Timer (問團友 15s / 問牧者)
+      // Lifeline Overlay Timer
       function stopLlTimer() {
         clearInterval(llTimerInterval);
         llTimerInterval = null;
         llTimerRunning = false;
         $("btnLlClockToggle").textContent = "▶ 繼續";
+        broadcastSyncState();
       }
 
       function openLifelineOverlay(type) {
         clearPendingTimers();
         stopQTimer();
+        activeLifelineOverlay = type;
         const overlay = $("lifelineOverlay");
         const clock = $("llOverlayClock");
         const toggleBtn = $("btnLlClockToggle");
@@ -1957,6 +2375,7 @@
           sound.stopAll();
           sound.playFile("lifeline_audience", { fallbackType: "chime" });
           overlay.classList.add("open");
+          broadcastSyncState();
         }
       }
 
@@ -1964,11 +2383,13 @@
         clearInterval(llTimerInterval);
         llTimerRunning = true;
         $("btnLlClockToggle").textContent = "⏸ 暫停";
+        broadcastSyncState();
         llTimerInterval = setInterval(() => {
           llTimeLeft--;
           const clock = $("llOverlayClock");
           clock.textContent = String(Math.max(0, llTimeLeft));
           if (llTimeLeft <= 3 && llTimeLeft > 0) clock.classList.add("danger");
+          broadcastSyncState();
           if (llTimeLeft <= 0) {
             stopLlTimer();
             sound.playSynth("lose");
@@ -1979,18 +2400,25 @@
 
       function closeLifelineOverlay() {
         stopLlTimer();
+        activeLifelineOverlay = null;
         $("lifelineOverlay").classList.remove("open");
         sound.stopAll();
         if (engine.screen === "play" && engine.phase === "question") {
           sound.playQuestionBgm(engine.mode, engine.index);
         }
+        broadcastSyncState();
       }
 
       // Render Functions
       function renderAll() {
         const muteBtn = $("btnMute");
-        muteBtn.textContent = engine.config.muted ? "🔇 已靜音" : "🔊 音效開";
-        muteBtn.classList.toggle("muted", engine.config.muted);
+        if (syncRole === "cohost") {
+          muteBtn.textContent = "🔇 台前靜音";
+          muteBtn.classList.add("muted");
+        } else {
+          muteBtn.textContent = engine.config.muted ? "🔇 已靜音" : "🔊 音效開";
+          muteBtn.classList.toggle("muted", engine.config.muted);
+        }
 
         $("titleScreen").classList.toggle("hidden", engine.screen !== "title");
         $("gameStage").classList.toggle("hidden", engine.screen !== "play");
@@ -2028,8 +2456,9 @@
 
         $("questionText").textContent = item.q;
         const noteEl = $("questionNote");
-        if (engine.phase === "revealed" && item.note) {
-          noteEl.textContent = item.note;
+        const showPrivateHint = (syncRole === "cohost" && showCohostSpoiler);
+        if ((engine.phase === "revealed" || showPrivateHint) && item.note) {
+          noteEl.textContent = (engine.phase !== "revealed" ? "🤫 主持備註：" : "") + item.note;
           noteEl.classList.add("visible");
         } else {
           noteEl.textContent = "";
@@ -2058,12 +2487,16 @@
             if (i === item.answer) classes.push("correct");
             else if (engine.selectedIndex === i) classes.push("wrong");
           }
+          const spoilerTag = (showPrivateHint && engine.phase !== "revealed" && i === item.answer)
+            ? `<span class="cohost-ans-badge">✅ 正解</span>`
+            : "";
           return `
             <div class="${classes.join(" ")}" data-opt="${i}">
               <button class="option-btn" type="button" data-opt="${i}" ${engine.eliminated.includes(i) ? "disabled" : ""}>
                 <span class="opt-diamond">◆</span>
                 <span class="opt-letter">${letters[i] || (i + 1)}:</span>
                 <span class="opt-text">${escapeHtml(optText)}</span>
+                ${spoilerTag}
               </button>
             </div>
           `;
@@ -2113,7 +2546,7 @@
           sound.playFile("lets_play_million", { fallbackType: "bgm" });
           pendingTransitionTimer = setTimeout(() => {
             pendingTransitionTimer = null;
-            if (engine.screen === "play" && engine.mode === "main" && engine.index === 11 && engine.phase === "question" && !$("lifelineOverlay").classList.contains("open")) {
+            if (engine.screen === "play" && engine.mode === "main" && engine.index === 11 && engine.phase === "question" && !activeLifelineOverlay) {
               sound.playQuestionBgm("main", 11);
             }
           }, 4200);
@@ -2123,9 +2556,11 @@
         if (engine.config.autoTimer && Number(engine.config.timerSec) > 0) {
           toggleQTimer();
         }
+        broadcastSyncState();
       }
 
       function handleLock(optIdx) {
+        if (sendCohostCommand("lock", { optIdx })) return;
         const res = engine.lockOption(optIdx);
         if (!res.ok) return;
         clearPendingTimers();
@@ -2137,9 +2572,11 @@
           sound.playQuestionBgm(engine.mode, engine.index);
         }
         renderStage();
+        broadcastSyncState();
       }
 
       function handleReveal(direct = false) {
+        if (sendCohostCommand(direct ? "direct_reveal" : "reveal")) return;
         const res = engine.revealAnswer(direct);
         if (!res.ok) return;
         clearPendingTimers();
@@ -2147,6 +2584,7 @@
         sound.playReveal(res, engine.mode, engine.index);
         persistState();
         renderAll();
+        broadcastSyncState();
         if (res.isMillionWin) {
           pendingCelebrationTimer = setTimeout(() => {
             pendingCelebrationTimer = null;
@@ -2154,6 +2592,84 @@
               $("celebrationOverlay").classList.add("open");
             }
           }, 900);
+        }
+      }
+
+      function startShowWithIntro(delayMs = 2800) {
+        clearPendingTimers();
+        requestWakeLock();
+        engine.startGame();
+        persistState();
+        renderAll();
+        broadcastSyncState();
+        sound.stopAll();
+        sound.playFile("lets_play", { fallbackType: "bgm" });
+        pendingTransitionTimer = setTimeout(() => {
+          pendingTransitionTimer = null;
+          if (engine.screen === "play" && engine.phase === "question" && !activeLifelineOverlay) {
+            enterQuestionAudioAndTimer();
+          }
+        }, delayMs);
+      }
+
+      // Authoritative command executor (runs on Main Screen when receiving Co-Host CMD)
+      function executeAuthoritativeCommand(cmd, p = {}) {
+        if (cmd === "start") startShowWithIntro(2800);
+        else if (cmd === "restart") { stopQTimer(); startShowWithIntro(2600); }
+        else if (cmd === "home") {
+          clearPendingTimers(); stopQTimer(); sound.stopAll();
+          engine.screen = "title"; renderAll(); broadcastSyncState();
+        }
+        else if (cmd === "lock") handleLock(Number(p.optIdx));
+        else if (cmd === "reveal") handleReveal(false);
+        else if (cmd === "direct_reveal") handleReveal(true);
+        else if (cmd === "next") {
+          const res = engine.nextQuestion();
+          if (res.moved) { persistState(); renderAll(); enterQuestionAudioAndTimer(); }
+        }
+        else if (cmd === "prev") {
+          const res = engine.prevQuestion();
+          if (res.moved) { persistState(); renderAll(); enterQuestionAudioAndTimer(); }
+        }
+        else if (cmd === "reset_q") {
+          engine.resetQuestionState(); renderAll(); enterQuestionAudioAndTimer();
+        }
+        else if (cmd === "jump_main") {
+          if (engine.goToMain(Number(p.idx))) { persistState(); renderAll(); enterQuestionAudioAndTimer(); }
+        }
+        else if (cmd === "jump_tb") {
+          if (engine.goToTiebreaker(Number(p.idx))) { persistState(); renderAll(); enterQuestionAudioAndTimer(); }
+        }
+        else if (cmd === "fifty") {
+          const res = engine.useFiftyFifty();
+          if (res.ok) { sound.playFile("lifeline_5050", { fallbackType: "fifty" }); renderStage(); broadcastSyncState(); }
+        }
+        else if (cmd === "team") {
+          const res = engine.useLifeline("team");
+          if (res.ok) { renderStage(); openLifelineOverlay("team"); }
+        }
+        else if (cmd === "pastor") {
+          const res = engine.useLifeline("pastor");
+          if (res.ok) { renderStage(); openLifelineOverlay("pastor"); }
+        }
+        else if (cmd === "ll_toggle") {
+          if (llTimerRunning) stopLlTimer();
+          else if (llTimeLeft > 0) startLlTimer();
+        }
+        else if (cmd === "ll_close") closeLifelineOverlay();
+        else if (cmd === "timer_toggle") toggleQTimer();
+        else if (cmd === "timer_reset") resetQTimer();
+        else if (cmd === "reset_lifelines") {
+          engine.lifelinesUsedThisQ = { fifty: false, team: false, pastor: false };
+          engine.lifelinesUsedGlobal = { fifty: false, team: false, pastor: false };
+          renderAll(); broadcastSyncState();
+        }
+        else if (cmd === "sfx") {
+          if (p.key === "stop") { clearPendingTimers(); sound.stopAll(); }
+          else sound.playFile(p.key, { isBgm: p.key === "opening", fallbackType: p.key.includes("win") ? "win" : "bgm" });
+        }
+        else if (cmd === "version") {
+          if (engine.setVersion(p.ver)) { persistState(); renderAll(); broadcastSyncState(); }
         }
       }
 
@@ -2172,41 +2688,52 @@
       function closeAllModals() {
         document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
         $("celebrationOverlay").classList.remove("open");
-        if ($("lifelineOverlay").classList.contains("open")) closeLifelineOverlay();
-      }
-
-      function startShowWithIntro(delayMs = 2800) {
-        clearPendingTimers();
-        requestWakeLock();
-        engine.startGame();
-        persistState();
-        renderAll();
-        sound.stopAll();
-        sound.playFile("lets_play", { fallbackType: "bgm" });
-        pendingTransitionTimer = setTimeout(() => {
-          pendingTransitionTimer = null;
-          if (engine.screen === "play" && engine.phase === "question" && !$("lifelineOverlay").classList.contains("open")) {
-            enterQuestionAudioAndTimer();
-          }
-        }, delayMs);
+        if ($("lifelineOverlay").classList.contains("open")) {
+          if (syncRole === "cohost") sendCohostCommand("ll_close");
+          else closeLifelineOverlay();
+        }
       }
 
       // Event Bindings
       function bindEvents() {
         $("brandHomeBtn").addEventListener("click", () => {
+          if (sendCohostCommand("home")) return;
           clearPendingTimers();
           stopQTimer();
           sound.stopAll();
           engine.screen = "title";
           renderAll();
+          broadcastSyncState();
+        });
+
+        $("btnSync").addEventListener("click", () => openModal("syncModal"));
+        $("btnStartHostSync").addEventListener("click", startHostSyncSession);
+        $("btnStopHostSync").addEventListener("click", () => stopSyncSession(true));
+        $("btnManualJoinCohost").addEventListener("click", () => joinAsCohost($("inputJoinCode").value));
+        $("btnDisconnectCohost").addEventListener("click", () => stopSyncSession(true));
+
+        $("btnToggleSpoiler").addEventListener("click", () => {
+          showCohostSpoiler = !showCohostSpoiler;
+          $("btnToggleSpoiler").textContent = showCohostSpoiler ? "👁️ 顯示正解提示：開" : "🙈 顯示正解提示：關";
+          renderStage();
+        });
+
+        $("btnCopySyncUrl").addEventListener("click", () => {
+          const url = $("btnCopySyncUrl").dataset.url || "";
+          if (!url) return;
+          navigator.clipboard?.writeText(url).then(() => showToast("📋 已複製 Co-Host 連結！")).catch(() => showToast(url));
         });
 
         $("btnMute").addEventListener("click", () => {
+          if (syncRole === "cohost") {
+            showToast("📡 台前 Co-Host 已自動靜音，音效由後台主電腦播放");
+            return;
+          }
           engine.config.muted = !engine.config.muted;
           if (engine.config.muted) {
             clearPendingTimers();
             sound.stopAll();
-          } else if (engine.screen === "play" && engine.phase === "question" && !$("lifelineOverlay").classList.contains("open")) {
+          } else if (engine.screen === "play" && engine.phase === "question" && !activeLifelineOverlay) {
             sound.playQuestionBgm(engine.mode, engine.index);
           }
           persistState();
@@ -2219,19 +2746,24 @@
 
         $("btnRestart").addEventListener("click", () => {
           if (!confirm("確定要重新開始遊戲並重設所有關卡進度？")) return;
+          if (sendCohostCommand("restart")) { showToast("🔄 已傳送重開指令至主電腦"); return; }
           stopQTimer();
           startShowWithIntro(2600);
           showToast("🔄 已重新開始遊戲！");
         });
 
         $("btnPlayOpening").addEventListener("click", () => {
+          if (sendCohostCommand("sfx", { key: "opening" })) { showToast("🎵 已遙控主電腦播放開場主題曲"); return; }
           clearPendingTimers();
           sound.stopAll();
           sound.playFile("opening", { isBgm: true, fallbackType: "bgm" });
           showToast("🎵 正在播放原版開場主題曲");
         });
 
-        $("btnStartGame").addEventListener("click", () => startShowWithIntro(2800));
+        $("btnStartGame").addEventListener("click", () => {
+          if (sendCohostCommand("start")) return;
+          startShowWithIntro(2800);
+        });
 
         $("optionsGrid").addEventListener("click", (e) => {
           const target = e.target.closest("[data-opt]");
@@ -2242,7 +2774,9 @@
         $("moneyTreeList").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-jump-main]");
           if (!btn) return;
-          engine.goToMain(Number(btn.dataset.jumpMain));
+          const idx = Number(btn.dataset.jumpMain);
+          if (sendCohostCommand("jump_main", { idx })) return;
+          engine.goToMain(idx);
           persistState();
           renderAll();
           enterQuestionAudioAndTimer();
@@ -2251,21 +2785,26 @@
         $("tiebreakerBtns").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-jump-tb]");
           if (!btn) return;
-          engine.goToTiebreaker(Number(btn.dataset.jumpTb));
+          const idx = Number(btn.dataset.jumpTb);
+          if (sendCohostCommand("jump_tb", { idx })) return;
+          engine.goToTiebreaker(idx);
           persistState();
           renderAll();
           enterQuestionAudioAndTimer();
         });
 
         $("btnLife5050").addEventListener("click", () => {
+          if (sendCohostCommand("fifty")) return;
           const res = engine.useFiftyFifty();
           if (!res.ok) return;
           sound.playFile("lifeline_5050", { fallbackType: "fifty" });
           renderStage();
+          broadcastSyncState();
           showToast("⚡ 已使用 50:50 五五波！");
         });
 
         $("btnLifeTeam").addEventListener("click", () => {
+          if (sendCohostCommand("team")) return;
           const res = engine.useLifeline("team");
           if (!res.ok) return;
           renderStage();
@@ -2273,6 +2812,7 @@
         });
 
         $("btnLifePastor").addEventListener("click", () => {
+          if (sendCohostCommand("pastor")) return;
           const res = engine.useLifeline("pastor");
           if (!res.ok) return;
           renderStage();
@@ -2280,20 +2820,36 @@
         });
 
         $("btnLlClockToggle").addEventListener("click", () => {
+          if (sendCohostCommand("ll_toggle")) return;
           if (llTimerRunning) stopLlTimer();
           else if (llTimeLeft > 0) startLlTimer();
         });
-        $("btnLlClose").addEventListener("click", closeLifelineOverlay);
+
+        $("btnLlClose").addEventListener("click", () => {
+          if (sendCohostCommand("ll_close")) return;
+          closeLifelineOverlay();
+        });
+
         $("btnCloseCelebration").addEventListener("click", () => $("celebrationOverlay").classList.remove("open"));
 
-        $("timerDisplay").addEventListener("click", toggleQTimer);
-        $("btnTimerToggle").addEventListener("click", toggleQTimer);
-        $("btnTimerReset").addEventListener("click", resetQTimer);
+        $("timerDisplay").addEventListener("click", () => {
+          if (sendCohostCommand("timer_toggle")) return;
+          toggleQTimer();
+        });
+        $("btnTimerToggle").addEventListener("click", () => {
+          if (sendCohostCommand("timer_toggle")) return;
+          toggleQTimer();
+        });
+        $("btnTimerReset").addEventListener("click", () => {
+          if (sendCohostCommand("timer_reset")) return;
+          resetQTimer();
+        });
 
         $("btnConfirmReveal").addEventListener("click", () => handleReveal(false));
         $("btnDirectReveal").addEventListener("click", () => handleReveal(true));
 
         $("btnNextQ").addEventListener("click", () => {
+          if (sendCohostCommand("next")) return;
           const res = engine.nextQuestion();
           if (res.moved) {
             persistState();
@@ -2303,6 +2859,7 @@
         });
 
         $("btnPrevQ").addEventListener("click", () => {
+          if (sendCohostCommand("prev")) return;
           const res = engine.prevQuestion();
           if (res.moved) {
             persistState();
@@ -2312,6 +2869,7 @@
         });
 
         $("btnResetQ").addEventListener("click", () => {
+          if (sendCohostCommand("reset_q")) return;
           engine.resetQuestionState();
           renderAll();
           enterQuestionAudioAndTimer();
@@ -2329,10 +2887,15 @@
 
         // Settings bindings
         $("selVersion").addEventListener("change", (e) => {
+          if (sendCohostCommand("version", { ver: e.target.value })) {
+            showToast("已傳送切換題庫版本指令至主電腦");
+            return;
+          }
           engine.setVersion(e.target.value);
           $("jsonBankEditor").value = JSON.stringify(engine.getActiveBank(), null, 2);
           persistState();
           renderAll();
+          broadcastSyncState();
           showToast(`已切換至 ${engine.getActiveBank().name}`);
         });
 
@@ -2345,12 +2908,14 @@
         $("chkAutoTimer").addEventListener("change", (e) => {
           engine.config.autoTimer = e.target.checked;
           persistState();
+          broadcastSyncState();
         });
 
         $("chkUnlimitedLife").addEventListener("change", (e) => {
           engine.config.unlimitedLifelines = e.target.checked;
           persistState();
           renderAll();
+          broadcastSyncState();
         });
 
         $("selAudioMode").addEventListener("change", (e) => {
@@ -2364,6 +2929,7 @@
           if (!res.ok) { showToast(`⚠️ ${res.error}`); return; }
           persistState();
           renderAll();
+          broadcastSyncState();
           showToast(`✅ 已套用題庫（${res.count} 關 + ${res.tbCount} 決勝題）`);
         });
 
@@ -2382,6 +2948,7 @@
           $("jsonBankEditor").value = JSON.stringify(engine.getActiveBank(), null, 2);
           persistState();
           renderAll();
+          broadcastSyncState();
           showToast("✅ 已還原雙版本預設題庫");
         });
 
@@ -2401,6 +2968,7 @@
             else {
               persistState();
               renderAll();
+              broadcastSyncState();
               showToast(`✅ 已匯入題庫（${res.count} 關）`);
             }
           };
@@ -2411,15 +2979,18 @@
         document.querySelectorAll("[data-sfx]").forEach(btn => {
           btn.addEventListener("click", () => {
             const key = btn.dataset.sfx;
+            if (sendCohostCommand("sfx", { key })) { showToast("🎵 已遙控主電腦播放音效"); return; }
             if (key === "stop") { clearPendingTimers(); sound.stopAll(); showToast("🔇 已停止全部音效"); return; }
-            sound.playFile(key, { fallbackType: key.includes("win") ? "win" : "bgm" });
+            sound.playFile(key, { isBgm: key === "opening", fallbackType: key.includes("win") ? "win" : "bgm" });
           });
         });
 
         $("hostResetLifelines").addEventListener("click", () => {
+          if (sendCohostCommand("reset_lifelines")) return;
           engine.lifelinesUsedThisQ = { fifty: false, team: false, pastor: false };
           engine.lifelinesUsedGlobal = { fifty: false, team: false, pastor: false };
           renderAll();
+          broadcastSyncState();
           showToast("♻️ 已重設全部三個救援錦囊");
         });
 
@@ -2435,11 +3006,13 @@
 
         $("hostBackTitle").addEventListener("click", () => {
           $("hostModal").classList.remove("open");
+          if (sendCohostCommand("home")) return;
           clearPendingTimers();
           stopQTimer();
           sound.stopAll();
           engine.screen = "title";
           renderAll();
+          broadcastSyncState();
         });
 
         // Keyboard shortcuts (guarded against INPUT/TEXTAREA/SELECT/contentEditable)
@@ -2454,7 +3027,7 @@
           }
           if (engine.screen !== "play") return;
 
-          if (e.code === "Space") { e.preventDefault(); toggleQTimer(); }
+          if (e.code === "Space") { e.preventDefault(); $("btnTimerToggle").click(); }
           else if (e.key === "ArrowRight") { e.preventDefault(); $("btnNextQ").click(); }
           else if (e.key === "ArrowLeft") { e.preventDefault(); $("btnPrevQ").click(); }
           else if (e.key === "Enter") {
@@ -2470,11 +3043,21 @@
           }
         });
 
-        
       }
 
       restoreState();
       bindEvents();
       renderAll();
+
+      // Auto-join Co-Host mode if opened via QR Code (?cohost=XXXXXX)
+      const params = new URLSearchParams(window.location.search);
+      const cohostParam = params.get("cohost");
+      if (cohostParam) {
+        window.addEventListener("load", () => {
+          setTimeout(() => joinAsCohost(cohostParam), 250);
+        });
+      }
     })();
-  </script></body></html>
+  </script>
+</body>
+</html>
