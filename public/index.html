@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>彼得團聖誕百萬富翁 · 聖誕節常識問答比賽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&amp;display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-page: #040817;
+      --bg-surface: #0D1633;
+      --bg-surface-elevated: #162452;
+      --accent-gold: #FFB800;
+      --accent-amber: #F59E0B;
+      --accent-orange: #EA580C;
+      --accent-cyan: #00E5FF;
+      --accent-steel: #58B4E8;
+      --accent-crimson: #EF4444;
+      --accent-emerald: #10B981;
+      --text-primary: #F8FAFC;
+      --text-muted: #94A3B8;
+      --shadow-neon-cyan: 0 0 22px rgba(0, 229, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --shadow-neon-gold: 0 0 28px rgba(255, 184, 0, 0.42);
+      --font-display: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Authentic Original TV Studio Backdrop */
+    .studio-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 42%, rgba(9, 18, 52, 0.36) 0%, rgba(4, 8, 23, 0.78) 72%, rgba(2, 5, 14, 0.94) 100%),
+        url('assets/studio-bg.jpg') center center / cover no-repeat,
+        radial-gradient(circle at 50% 35%, #163078 0%, #050919 75%);
+      overflow: hidden;
+    }
+
+    .studio-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 45% 35% at 22% 0%, rgba(0, 210, 255, 0.2), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 78% 0%, rgba(0, 210, 255, 0.2), transparent 70%);
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 20px;
+      background: rgba(4, 8, 22, 0.78);
+      backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid rgba(88, 180, 232, 0.32);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      background: radial-gradient(circle, #1e3a8a, #090e21);
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 12px rgba(255, 184, 0, 0.45);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #FFF7CC 0%, #FFB800 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+      background: rgba(14, 24, 56, 0.84);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(24, 40, 90, 0.95);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:active { transform: translateY(0); }
+    .nav-btn.host-btn { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+    .nav-btn.dev-btn {
+      background: var(--accent-gold);
+      border-color: #FFF3B0;
+      color: #090E21;
+      font-weight: 900;
+      box-shadow: 0 0 16px rgba(255, 184, 0, 0.35);
+    }
+    .nav-btn.dev-btn:hover { background: #FFCA3A; color: #090E21; }
+    .nav-btn.muted { border-color: rgba(239, 68, 68, 0.65); color: #FCA5A5; }
+
+    /* Main Container */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: calc(100vh - 58px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Authentic TV Broadcast Title Screen */
+    .title-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 36px;
+      text-align: center;
+      gap: 28px;
+    }
+
+    .tv-medallion-wrap {
+      position: relative;
+      width: min(500px, 86vw);
+      height: min(500px, 86vw);
+      max-height: 62vh;
+      max-width: 62vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .tv-medallion-glow {
+      position: absolute;
+      inset: -14%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 195, 255, 0.35) 0%, rgba(124, 58, 237, 0.22) 45%, transparent 72%);
+      animation: haloBreath 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes haloBreath {
+      0%, 100% { transform: scale(1); opacity: 0.82; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .tv-medallion-svg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 16px 42px rgba(0, 0, 0, 0.85));
+    }
+
+    .spin-slow {
+      transform-origin: 250px 250px;
+      animation: spinSlow 42s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Horizontal Metallic Ribbon Across Medallion */
+    .tv-ribbon-outer {
+      position: absolute;
+      z-index: 2;
+      width: min(560px, 92vw);
+      padding: 3.5px;
+      background: linear-gradient(180deg, #FFF7CC 0%, #FFB800 45%, #B45309 55%, #FFE082 100%);
+      clip-path: polygon(28px 0%, calc(100% - 28px) 0%, 100% 50%, calc(100% - 28px) 100%, 28px 100%, 0% 50%);
+      filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.9));
+    }
+
+    .tv-ribbon-inner {
+      padding: 18px 42px;
+      background: linear-gradient(180deg, #102568 0%, #050D2B 52%, #0B1B52 100%);
+      clip-path: polygon(27px 0%, calc(100% - 27px) 0%, 100% 50%, calc(100% - 27px) 100%, 27px 100%, 0% 50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tv-ribbon-main {
+      font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF1B0 48%, #FFB800 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.85));
+      line-height: 1.15;
+    }
+
+    .tv-ribbon-sub {
+      font-size: clamp(0.88rem, 1.4vw, 1.12rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #7DD3FC;
+    }
+
+    /* Classic Hexagonal LET'S PLAY CTA */
+    .cta-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hex-cta-outer {
+      padding: 3px;
+      background: linear-gradient(180deg, #FFF3B0 0%, #FFB800 50%, #FFF3B0 100%);
+      clip-path: polygon(24px 0%, calc(100% - 24px) 0%, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0% 50%);
+      filter: drop-shadow(0 0 24px rgba(255, 184, 0, 0.55));
+      transition: transform 0.15s ease, filter 0.18s ease;
+    }
+
+    .hex-cta-outer:hover {
+      transform: scale(1.04);
+      filter: drop-shadow(0 0 36px rgba(255, 184, 0, 0.82));
+    }
+
+    .hex-cta-btn {
+      min-height: 58px;
+      padding: 14px 48px;
+      border: none;
+      background: linear-gradient(180deg, #1D4ED8 0%, #0C1B54 52%, #172554 100%);
+      clip-path: polygon(23px 0%, calc(100% - 23px) 0%, 100% 50%, calc(100% - 23px) 100%, 23px 100%, 0% 50%);
+      color: #FFF7CC;
+      font-family: inherit;
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hex-cta-outer.secondary {
+      background: linear-gradient(180deg, #7DD3FC 0%, #0284C7 50%, #7DD3FC 100%);
+      filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.38));
+    }
+
+    .hex-cta-outer.secondary .hex-cta-btn {
+      padding: 14px 30px;
+      font-size: 1.05rem;
+      color: #E0F2FE;
+      background: linear-gradient(180deg, #0D1B44 0%, #050B20 100%);
+    }
+
+    .primary-cta {
+      min-height: 52px;
+      padding: 12px 34px;
+      border-radius: 999px;
+      border: 2px solid #FFF2B2;
+      background: linear-gradient(180deg, #FFD147 0%, #F59E0B 100%);
+      color: #090E21;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(255, 184, 0, 0.45);
+    }
+
+    /* Game Stage Layout (2-column: Left 74% Stage + Right 26% Money Tree) */
+    .game-stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 18px;
+      padding: 16px 22px 20px;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+
+    .main-arena {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Top Arena HUD */
+    .arena-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: rgba(6, 12, 32, 0.84);
+      border: 1.5px solid rgba(88, 180, 232, 0.36);
+      backdrop-filter: blur(10px);
+    }
+
+    .level-info { display: flex; flex-direction: column; gap: 2px; }
+
+    .level-kicker {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      letter-spacing: 0.08em;
+    }
+
+    .level-prize {
+      font-size: clamp(1.35rem, 2.3vw, 2rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-gold);
+      text-shadow: 0 0 18px rgba(255, 184, 0, 0.45);
+    }
+
+    .level-prize.safe-haven {
+      color: #FFF4B8;
+      text-shadow: 0 0 22px rgba(255, 200, 0, 0.75);
+    }
+
+    /* Classic Oval Lifeline Badges */
+    .lifelines { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .lifeline-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 118px;
+      height: 50px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 2.5px solid #60A5FA;
+      background: radial-gradient(ellipse at 50% 30%, #1E3A8A 0%, #091233 78%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .lifeline-btn:hover:not(:disabled) {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 24px rgba(255, 184, 0, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .lifeline-btn.used-this-q {
+      border-color: rgba(255, 184, 0, 0.72);
+      background: radial-gradient(ellipse at 50% 30%, #3B2806 0%, #140D04 80%);
+      color: #FDE68A;
+    }
+
+    .lifeline-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      filter: grayscale(0.7);
+    }
+
+    .lifeline-btn:disabled::after {
+      content: "✕";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      color: var(--accent-crimson);
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    }
+
+    /* LED Countdown Timer */
+    .timer-widget { display: flex; align-items: center; gap: 10px; }
+
+    .timer-ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #050814;
+      border: 3px solid var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+      font-size: 1.55rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .timer-ring.warning {
+      border-color: var(--accent-amber);
+      color: #FDE047;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.55);
+    }
+
+    .timer-ring.danger {
+      border-color: var(--accent-crimson);
+      color: #FCA5A5;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.7);
+      animation: timerPulse 0.6s ease-in-out infinite;
+    }
+
+    .timer-ring.off {
+      border-color: rgba(148, 163, 184, 0.4);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      box-shadow: none;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .timer-mini-btns { display: flex; flex-direction: column; gap: 4px; }
+
+    .mini-ctrl {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #E2E8F0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-ctrl:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+    /* Classic Millionaire Hexagonal Question Box */
+    .question-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .hex-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #38BDF8 12%, #38BDF8 88%, transparent);
+      opacity: 0.7;
+      z-index: 0;
+    }
+
+    .question-hex-outer {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 3px;
+      background: linear-gradient(180deg, #7DD3FC 0%, #3B82F6 50%, #7DD3FC 100%);
+      clip-path: polygon(34px 0%, calc(100% - 34px) 0%, 100% 50%, calc(100% - 34px) 100%, 34px 100%, 0% 50%);
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.85));
+    }
+
+    .question-hex-outer.million-glow {
+      background: linear-gradient(180deg, #FFF3B0 0%, #FFB800 50%, #FFF3B0 100%);
+      filter: drop-shadow(0 0 28px rgba(255, 184, 0, 0.6));
+    }
+
+    .question-hex-inner {
+      min-height: clamp(128px, 19vh, 195px);
+      padding: 24px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #0D173A 0%, #04081A 52%, #0B1538 100%);
+      clip-path: polygon(33px 0%, calc(100% - 33px) 0%, 100% 50%, calc(100% - 33px) 100%, 33px 100%, 0% 50%);
+      position: relative;
+    }
+
+    .question-hex-inner::before,
+    .question-hex-inner::after {
+      content: "◆";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.05rem;
+      color: #FFFFFF;
+      text-shadow: 0 0 10px var(--accent-cyan);
+    }
+
+    .question-hex-inner::before { left: 20px; }
+    .question-hex-inner::after { right: 20px; }
+
+    .question-text {
+      font-size: clamp(1.45rem, 2.75vw, 2.45rem);
+      font-weight: 900;
+      line-height: 1.38;
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      word-break: keep-all;
+    }
+
+    .question-note {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #A7F3D0;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      padding: 5px 16px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .question-note.visible { display: inline-block; }
+
+    /* Classic 2x2 Hexagonal Answer Lozenges */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+    }
+
+    .option-hex-outer {
+      padding: 2.5px;
+      background: linear-gradient(180deg, #67E8F9 0%, #3B82F6 50%, #67E8F9 100%);
+      clip-path: polygon(24px 0%, calc(100% - 24px) 0%, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0% 50%);
+      transition: transform 0.14s ease, filter 0.18s ease, opacity 0.25s ease;
+      cursor: pointer;
+    }
+
+    .option-hex-outer:hover:not(.eliminated):not(.disabled-opt) {
+      transform: scale(1.015);
+      filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.5));
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: clamp(68px, 10.5vh, 96px);
+      padding: 14px 32px;
+      border: none;
+      background: linear-gradient(180deg, #0E193E 0%, #040818 52%, #0B1536 100%);
+      clip-path: polygon(23px 0%, calc(100% - 23px) 0%, 100% 50%, calc(100% - 23px) 100%, 23px 100%, 0% 50%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: clamp(1.18rem, 2vw, 1.72rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .opt-diamond { color: var(--accent-gold); font-size: 0.9rem; flex-shrink: 0; }
+    .opt-letter { color: var(--accent-gold); font-weight: 900; font-size: 1.15em; flex-shrink: 0; }
+    .opt-text { flex: 1; line-height: 1.28; }
+
+    .option-hex-outer.locked {
+      background: linear-gradient(180deg, #FFF3B0 0%, #F59E0B 50%, #FFF3B0 100%);
+      filter: drop-shadow(0 0 22px rgba(245, 158, 11, 0.72));
+    }
+    .option-hex-outer.locked .option-btn {
+      background: linear-gradient(180deg, #F59E0B 0%, #D97706 52%, #B45309 100%);
+      color: #090E21;
+    }
+    .option-hex-outer.locked .opt-diamond,
+    .option-hex-outer.locked .opt-letter { color: #FFFFFF; }
+
+    .option-hex-outer.correct {
+      background: linear-gradient(180deg, #A7F3D0 0%, #10B981 50%, #A7F3D0 100%);
+      filter: drop-shadow(0 0 26px rgba(16, 185, 129, 0.85));
+      animation: correctFlash 0.45s ease-in-out 3;
+    }
+    .option-hex-outer.correct .option-btn {
+      background: linear-gradient(180deg, #10B981 0%, #059669 52%, #047857 100%);
+      color: #FFFFFF;
+    }
+    .option-hex-outer.correct .opt-diamond,
+    .option-hex-outer.correct .opt-letter { color: #FEF08A; }
+
+    @keyframes correctFlash {
+      0%, 100% { filter: drop-shadow(0 0 26px rgba(16, 185, 129, 0.9)); }
+      50% { filter: drop-shadow(0 0 42px rgba(167, 243, 208, 1)) brightness(1.22); }
+    }
+
+    .option-hex-outer.wrong {
+      background: linear-gradient(180deg, #FCA5A5 0%, #EF4444 50%, #FCA5A5 100%);
+      filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.7));
+    }
+    .option-hex-outer.wrong .option-btn {
+      background: linear-gradient(180deg, #DC2626 0%, #991B1B 52%, #7F1D1D 100%);
+      color: #FFFFFF;
+    }
+
+    .option-hex-outer.eliminated {
+      opacity: 0.14;
+      pointer-events: none;
+      filter: grayscale(1);
+    }
+
+    /* Bottom Action Bar */
+    .stage-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(6, 12, 32, 0.86);
+      border: 1px solid rgba(88, 180, 232, 0.3);
+      backdrop-filter: blur(8px);
+    }
+
+    .action-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .stage-btn {
+      min-height: 46px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(148, 163, 184, 0.4);
+      background: rgba(20, 32, 72, 0.92);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .stage-btn:hover:not(:disabled) { border-color: var(--accent-cyan); transform: translateY(-1px); }
+    .stage-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .stage-btn.reveal-btn {
+      background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+      border-color: #FEF08A;
+      color: #090E21;
+      font-weight: 900;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+    .stage-btn.next-btn {
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      border-color: #A7F3D0;
+      color: #FFFFFF;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+    }
+    .stage-btn.direct-btn { border-color: rgba(0, 229, 255, 0.55); color: var(--accent-cyan); }
+
+    /* Right Side Money Tree Ladder */
+    .money-tree {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(8, 15, 42, 0.92), rgba(4, 8, 22, 0.96));
+      border: 1.5px solid rgba(88, 180, 232, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      gap: 6px;
+    }
+
+    .tree-header {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--accent-cyan);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(88, 180, 232, 0.25);
+    }
+
+    .tree-list { display: flex; flex-direction: column; gap: 4px; flex: 1; justify-content: center; }
+
+    .rung {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      border: none;
+      background: rgba(19, 34, 84, 0.58);
+      clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0% 50%);
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .rung:hover { background: rgba(37, 68, 160, 0.82); color: #FFFFFF; }
+    .rung.safe { color: var(--accent-gold); font-weight: 900; background: rgba(255, 184, 0, 0.16); }
+    .rung.million {
+      color: #FFF3B0;
+      font-weight: 900;
+      background: linear-gradient(90deg, rgba(255, 184, 0, 0.3), rgba(234, 88, 12, 0.3));
+    }
+    .rung.passed { color: #6EE7B7; background: rgba(16, 185, 129, 0.18); }
+    .rung.current {
+      background: linear-gradient(90deg, #F59E0B 0%, #FFB800 50%, #F59E0B 100%);
+      color: #090E21;
+      font-weight: 900;
+      transform: scale(1.03);
+      box-shadow: 0 0 18px rgba(255, 184, 0, 0.65);
+    }
+
+    .rung-num { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; opacity: 0.9; }
+
+    .tiebreaker-box {
+      padding-top: 8px;
+      border-top: 1px solid rgba(88, 180, 232, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tiebreaker-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #FDE68A;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+
+    .tiebreaker-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+    .tb-btn {
+      flex: 1;
+      min-width: 68px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 184, 0, 0.45);
+      background: rgba(255, 184, 0, 0.12);
+      color: #FDE68A;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tb-btn:hover, .tb-btn.active { background: var(--accent-gold); color: #090E21; }
+
+    /* Overlays & Modals */
+    .lifeline-overlay, .celebration-banner, .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 6, 18, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .celebration-banner { z-index: 55; }
+    .modal-backdrop { z-index: 60; }
+    .lifeline-overlay.open, .celebration-banner.open, .modal-backdrop.open { display: flex; }
+
+    .lifeline-card {
+      max-width: 560px;
+      width: 100%;
+      padding: 36px 28px;
+      border-radius: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, #1B2C6B, #090E21 80%);
+      border: 3px solid var(--accent-gold);
+      box-shadow: 0 0 60px rgba(255, 184, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lifeline-card-title { font-size: 2rem; font-weight: 900; color: var(--accent-gold); }
+    .lifeline-card-sub { font-size: 1.15rem; color: #E2E8F0; line-height: 1.5; }
+
+    .lifeline-big-clock {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 4rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      background: #050814;
+      border: 6px solid var(--accent-cyan);
+      color: #FFFFFF;
+      box-shadow: 0 0 36px rgba(0, 229, 255, 0.5);
+    }
+
+    .lifeline-big-clock.danger {
+      border-color: var(--accent-crimson);
+      color: #FCA5A5;
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.7);
+      animation: timerPulse 0.55s ease-in-out infinite;
+    }
+
+    .modal-panel {
+      width: min(860px, 96vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0D1633;
+      border: 2px solid rgba(0, 229, 255, 0.45);
+      border-radius: 20px;
+      padding: 24px 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      color: var(--text-primary);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .modal-title { font-size: 1.35rem; font-weight: 900; color: var(--accent-gold); }
+
+    .close-x {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.85);
+      color: #FFF;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .setting-section {
+      margin-bottom: 20px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(5, 9, 25, 0.65);
+      border: 1px solid rgba(88, 180, 232, 0.22);
+    }
+
+    .setting-section h3 { font-size: 1.02rem; color: var(--accent-cyan); margin-bottom: 12px; }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-row label { font-size: 0.94rem; font-weight: 700; color: #E2E8F0; }
+
+    select, input[type="number"], input[type="text"], textarea {
+      background: #070C1F;
+      border: 1.5px solid rgba(88, 180, 232, 0.4);
+      border-radius: 10px;
+      color: #FFFFFF;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    textarea { width: 100%; min-height: 120px; font-family: var(--font-mono); font-size: 0.82rem; }
+
+    .dropzone {
+      border: 2px dashed rgba(0, 229, 255, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .dropzone.dragover { background: rgba(0, 229, 255, 0.14); color: #FFFFFF; }
+
+    .host-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(9, 14, 33, 0.95);
+      border: 1.5px solid var(--accent-gold);
+      color: #FFF;
+      font-weight: 700;
+      font-size: 0.92rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .game-stage { grid-template-columns: 1fr; }
+      .money-tree { order: 2; }
+      .tree-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    }
+
+    @media (max-width: 680px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .question-hex-inner { padding: 20px 30px; }
+      .tree-list { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Authentic Studio Stage Backdrop -->
+  <div class="studio-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <button class="brand" id="brandHomeBtn" title="返回開場畫面">
+      <span class="brand-icon">💎</span>
+      <span class="brand-title">彼得團聖誕百萬富翁</span>
+    </button>
+
+    <div class="nav-actions">
+      <button class="nav-btn" id="btnMute" title="開關原版音效">🔊 音效開</button>
+      <button class="nav-btn" id="btnRules">📖 規則</button>
+      <button class="nav-btn" id="btnSettings">⚙️ 設定/題庫</button>
+      <button class="nav-btn host-btn" id="btnHost">🛠️ 主持後台</button>
+      
+      <button class="nav-btn" id="btnRestart">🔄 重開</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Authentic Original TV Show Title Screen -->
+    <section class="title-screen" id="titleScreen">
+      <div class="tv-medallion-wrap">
+        <div class="tv-medallion-glow"></div>
+        <svg class="tv-medallion-svg" viewBox="0 0 500 500" aria-label="百萬富翁經典徽章">
+          <defs>
+            <radialGradient id="medallionCore" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#3B82F6"></stop>
+              <stop offset="32%" stop-color="#1E3A8A"></stop>
+              <stop offset="68%" stop-color="#1E1B4B"></stop>
+              <stop offset="100%" stop-color="#050919"></stop>
+            </radialGradient>
+            <linearGradient id="goldBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF7CC"></stop>
+              <stop offset="35%" stop-color="#FFB800"></stop>
+              <stop offset="68%" stop-color="#B45309"></stop>
+              <stop offset="100%" stop-color="#FFE082"></stop>
+            </linearGradient>
+            <linearGradient id="cyanBezel" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#BAE6FD"></stop>
+              <stop offset="50%" stop-color="#38BDF8"></stop>
+              <stop offset="100%" stop-color="#1D4ED8"></stop>
+            </linearGradient>
+            <path id="topArc" d="M 86,250 A 164,164 0 1,1 414,250"></path>
+            <path id="botArc" d="M 414,250 A 164,164 0 1,1 86,250"></path>
+          </defs>
+
+          <!-- Outer metallic rings -->
+          <circle cx="250" cy="250" r="236" fill="#060B22" stroke="url(#goldBezel)" stroke-width="8"></circle>
+          <circle cx="250" cy="250" r="224" fill="none" stroke="url(#cyanBezel)" stroke-width="3" stroke-opacity="0.85"></circle>
+          <circle cx="250" cy="250" r="208" fill="url(#medallionCore)" stroke="#60A5FA" stroke-width="2"></circle>
+
+          <!-- Rotating starburst rays & classic $ / ? radial ring -->
+          <g class="spin-slow" opacity="0.45">
+            <g stroke="#38BDF8" stroke-width="1.5">
+              <line x1="250" y1="48" x2="250" y2="452"></line>
+              <line x1="48" y1="250" x2="452" y2="250"></line>
+              <line x1="107" y1="107" x2="393" y2="393"></line>
+              <line x1="393" y1="107" x2="107" y2="393"></line>
+            </g>
+            <circle cx="250" cy="250" r="142" fill="none" stroke="#FFB800" stroke-width="1.8" stroke-dasharray="10 10"></circle>
+            <circle cx="250" cy="250" r="110" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 8"></circle>
+            <g fill="#FFE082" font-size="22" font-weight="900" text-anchor="middle" dominant-baseline="central">
+              <text x="250" y="92">$</text>
+              <text x="250" y="408">$</text>
+              <text x="92" y="250">?</text>
+              <text x="408" y="250">?</text>
+              <text x="138" y="138">?</text>
+              <text x="362" y="138">$</text>
+              <text x="138" y="362">$</text>
+              <text x="362" y="362">?</text>
+            </g>
+          </g>
+
+          <!-- Curved Broadcast Ring Typography -->
+          <text fill="#E0F2FE" font-size="21" font-weight="900" letter-spacing="6">
+            <textPath href="#topArc" startOffset="50%" text-anchor="middle">WHO WANTS TO BE A</textPath>
+          </text>
+          <text fill="#FDE68A" font-size="21" font-weight="900" letter-spacing="7">
+            <textPath href="#botArc" startOffset="50%" text-anchor="middle">MILLIONAIRE</textPath>
+          </text>
+
+          <!-- Decorative diamonds -->
+          <polygon points="250,18 258,28 250,38 242,28" fill="#FFB800"></polygon>
+          <polygon points="250,462 258,472 250,482 242,472" fill="#FFB800"></polygon>
+        </svg>
+
+        <!-- Center Metallic Ribbon -->
+        <div class="tv-ribbon-outer">
+          <div class="tv-ribbon-inner">
+            <div class="tv-ribbon-main">彼得團聖誕百萬富翁</div>
+            <div class="tv-ribbon-sub">🎄 聖誕節聖經常識問答比賽 🎄</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <div class="hex-cta-outer">
+          <button class="hex-cta-btn" id="btnStartGame">◆ LET'S PLAY · 開始遊戲 ◆</button>
+        </div>
+        <div class="hex-cta-outer secondary">
+          <button class="hex-cta-btn" id="btnPlayOpening">🎵 開場主題曲</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Big-Screen Game Stage -->
+    <section class="game-stage hidden" id="gameStage">
+      <div class="main-arena">
+        <!-- Arena HUD -->
+        <div class="arena-hud">
+          <div class="level-info">
+            <div class="level-kicker" id="levelKicker">第 1 關 / 共 12 關</div>
+            <div class="level-prize" id="levelPrize">$100</div>
+          </div>
+
+          <div class="lifelines" aria-label="救援錦囊">
+            <button class="lifeline-btn" id="btnLife5050" title="刪除兩個錯誤答案 (快捷鍵 5)">50:50 五五波</button>
+            <button class="lifeline-btn" id="btnLifeTeam" title="全組討論 15 秒">👥 問團友 15s</button>
+            <button class="lifeline-btn" id="btnLifePastor" title="牧者／導師提供提示">🙏 問牧者</button>
+          </div>
+
+          <div class="timer-widget">
+            <button class="timer-ring" id="timerDisplay" title="點擊暫停／繼續 (快捷鍵 Space)">15</button>
+            <div class="timer-mini-btns">
+              <button class="mini-ctrl" id="btnTimerToggle">▶ 開始</button>
+              <button class="mini-ctrl" id="btnTimerReset">↺ 重設</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Hex Banner -->
+        <div class="question-wrap">
+          <div class="hex-line"></div>
+          <div class="question-hex-outer" id="questionHexOuter">
+            <div class="question-hex-inner">
+              <div class="question-text" id="questionText">載入題目中…</div>
+              <div class="question-note" id="questionNote"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Options Hex Grid -->
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <!-- Bottom Stage Controls -->
+        <div class="stage-actions">
+          <div class="action-group">
+            <button class="stage-btn" id="btnPrevQ">⬅ 上一題</button>
+            <button class="stage-btn" id="btnResetQ">↺ 重設本題</button>
+          </div>
+
+          <div class="action-group">
+            <button class="stage-btn direct-btn" id="btnDirectReveal" title="適合 6 組同時舉牌後直接公佈答案">✨ 直接揭曉答案</button>
+            <button class="stage-btn reveal-btn hidden" id="btnConfirmReveal">🔔 鎖定揭曉 (Enter)</button>
+            <button class="stage-btn next-btn" id="btnNextQ">下一關 ➔</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side Money Tree -->
+      <aside class="money-tree" aria-label="獎金階梯">
+        <div class="tree-header">💰 百萬獎金階梯</div>
+        <div class="tree-list" id="moneyTreeList"></div>
+        <div class="tiebreaker-box">
+          <div class="tiebreaker-label">⚡ 終極決勝局（加碼題）</div>
+          <div class="tiebreaker-btns" id="tiebreakerBtns"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Lifeline Overlay (問團友 15s / 問牧者) -->
+  <div class="lifeline-overlay" id="lifelineOverlay" role="dialog" aria-modal="true">
+    <div class="lifeline-card">
+      <div class="lifeline-card-title" id="llOverlayTitle">👥 問團友 · 討論時間</div>
+      <div class="lifeline-card-sub" id="llOverlaySub">全組共有 15 秒討論，時間到請立即作答！</div>
+      <div class="lifeline-big-clock" id="llOverlayClock">15</div>
+      <div class="cta-row">
+        <button class="stage-btn reveal-btn" id="btnLlClockToggle">⏸ 暫停</button>
+        <button class="stage-btn" id="btnLlClose">返回題目 (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Million Dollar Celebration Overlay -->
+  <div class="celebration-banner" id="celebrationOverlay" role="dialog" aria-modal="true">
+    <div class="lifeline-card">
+      <div style="font-size: 3.5rem;">🏆🎉💎</div>
+      <div class="lifeline-card-title">恭喜晉身百萬富翁！</div>
+      <div class="lifeline-card-sub" style="font-size: 1.8rem; font-weight: 900; color: #FFF3B0;">$1,000,000</div>
+      <div class="lifeline-card-sub">全場掌聲鼓勵！如有同分小組，可點擊右下方「決勝局」進行終極對決。</div>
+      <button class="primary-cta" id="btnCloseCelebration">返回舞台</button>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title">📖 遊戲規則與快捷鍵</div>
+        <button class="close-x" data-close="rulesModal">✕</button>
+      </div>
+      <div class="setting-section">
+        <h3>🎯 玩法概要（大銀幕主持版）</h3>
+        <p style="line-height: 1.75; color: #E2E8F0;">
+          • 共設 <strong>12 關</strong>，由 $100 遞增至 <strong>$1,000,000</strong>；第 6 關（$5,000）及第 10 關（$100,000）為 <strong>★ 安全保障位</strong>。<br>
+          • 現場由工作人員記錄各組累積獎金並口頭公佈；如遇同分，可隨時切換右下方<strong>「終極決勝局」</strong>加碼題。<br>
+          • <strong>三個救援錦囊</strong>（預設可無限重用）：<strong>50:50 五五波</strong>（隨機刪走 2 個錯答案）、<strong>問團友</strong>（開啟 15 秒倒數討論）、<strong>問牧者</strong>（導師提示時間）。<br>
+          • 支援兩種揭曉方式：點擊選項鎖定（播緊張鎖定音效）後再按「鎖定揭曉」；或各組同時舉牌後按<strong>「直接揭曉答案」</strong>。
+        </p>
+      </div>
+      <div class="setting-section">
+        <h3>⌨️ 主持與無線簡報筆快捷鍵</h3>
+        <p style="line-height: 1.8; color: #CBD5E1; font-size: 0.92rem;">
+          • <strong>A / B / C / D</strong> 或 <strong>1 / 2 / 3 / 4</strong>：鎖定對應選項<br>
+          • <strong>Enter</strong>：揭曉答案（若未鎖定則直接揭曉）<br>
+          • <strong>Space</strong>：開始／暫停每題倒數計時<br>
+          • <strong>→ / ←</strong>：下一題／上一題<br>
+          • <strong>5</strong>：使用 50:50 五五波<br>
+          • <strong>Esc</strong>：關閉彈窗或錦囊倒數畫面
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Question Bank Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title">⚙️ 設定與題庫管理</div>
+        <button class="close-x" data-close="settingsModal">✕</button>
+      </div>
+
+      <div class="setting-section">
+        <h3>📚 題庫版本與計時設定</h3>
+        <div class="form-row">
+          <label for="selVersion">切換題庫版本</label>
+          <select id="selVersion">
+            <option value="B">版本 B：PPT 架構（12 關 + 3 題決勝局）</option>
+            <option value="A">版本 A：前半部原稿（12 關 + 1 題決勝局）</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="selTimerSec">每題預設倒數時間（秒）</label>
+          <select id="selTimerSec">
+            <option value="0">關閉倒數</option>
+            <option value="10">10 秒</option>
+            <option value="15">15 秒（預設）</option>
+            <option value="20">20 秒</option>
+            <option value="30">30 秒</option>
+            <option value="45">45 秒</option>
+            <option value="60">60 秒</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="chkAutoTimer">轉入新題目時自動開始倒數</label>
+          <input type="checkbox" id="chkAutoTimer" style="width: 20px; height: 20px;">
+        </div>
+        <div class="form-row">
+          <label for="chkUnlimitedLife">救援錦囊無限次使用（適合多組共用）</label>
+          <input type="checkbox" id="chkUnlimitedLife" style="width: 20px; height: 20px;">
+        </div>
+        <div class="form-row">
+          <label for="selAudioMode">音效來源模式</label>
+          <select id="selAudioMode">
+            <option value="original">原版音效（audio/*.wav + 自動合成備援）</option>
+            <option value="synth">純內置合成音效（免外部音檔）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <h3>📝 自訂／匯入匯出題庫（JSON）</h3>
+        <textarea id="jsonBankEditor" spellcheck="false"></textarea>
+        <div class="dropzone" id="jsonDropzone">拖放 .json 題庫檔案到此處即可匯入</div>
+        <div class="action-group" style="margin-top: 12px;">
+          <button class="stage-btn next-btn" id="btnApplyJson">套用題庫變更</button>
+          <button class="stage-btn" id="btnExportJson">匯出目前題庫 JSON</button>
+          <button class="stage-btn" id="btnRestoreDefault">還原預設題庫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host Control Modal -->
+  <div class="modal-backdrop" id="hostModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title">🛠️ 主持後台控制中心</div>
+        <button class="close-x" data-close="hostModal">✕</button>
+      </div>
+
+      <div class="setting-section">
+        <h3>🎵 原版音效快捷板</h3>
+        <div class="host-grid">
+          <button class="stage-btn" data-sfx="opening">🎺 開場主題曲</button>
+          <button class="stage-btn" data-sfx="lets_play">💡 Lights Down</button>
+          <button class="stage-btn" data-sfx="lets_play_million">👑 百萬關前奏</button>
+          <button class="stage-btn" data-sfx="win_safe">🎉 安全線慶祝</button>
+          <button class="stage-btn" data-sfx="win_million">🏆 百萬大獎</button>
+          <button class="stage-btn" data-sfx="stop">🔇 停止全部聲音</button>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <h3>🧭 舞台快速操作</h3>
+        <div class="host-grid">
+          <button class="stage-btn" id="hostResetLifelines">♻️ 重設三個錦囊</button>
+          <button class="stage-btn" id="hostDirectReveal">✨ 直接揭曉本題</button>
+          <button class="stage-btn" id="hostFullscreen">🖥️ 切換全螢幕</button>
+          <button class="stage-btn" id="hostBackTitle">🏠 返回開場封面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Safe Storage wrapper (Safari Private Browsing & quota-safe)
+    const safeStorage = (() => {
+      const mem = {};
+      return {
+        get(key) {
+          try { return window.localStorage.getItem(key); } catch (_) { return mem[key] ?? null; }
+        },
+        set(key, val) {
+          try { window.localStorage.setItem(key, val); } catch (_) { mem[key] = String(val); }
+        },
+        remove(key) {
+          try { window.localStorage.removeItem(key); } catch (_) { delete mem[key]; }
+        }
+      };
+    })();
+
+    const PRIZE_LADDER = [
+      { level: 1,  amount: "$100",       safe: false },
+      { level: 2,  amount: "$200",       safe: false },
+      { level: 3,  amount: "$500",       safe: false },
+      { level: 4,  amount: "$1,000",     safe: false },
+      { level: 5,  amount: "$2,000",     safe: false },
+      { level: 6,  amount: "$5,000",     safe: true  },
+      { level: 7,  amount: "$10,000",    safe: false },
+      { level: 8,  amount: "$20,000",    safe: false },
+      { level: 9,  amount: "$50,000",    safe: false },
+      { level: 10, amount: "$100,000",   safe: true  },
+      { level: 11, amount: "$500,000",   safe: false },
+      { level: 12, amount: "$1,000,000", safe: false, million: true }
+    ];
+
+    const DEFAULT_BANKS = {
+      B: {
+        name: "版本 B · PPT架構",
+        questions: [
+          { q: "聖誕節主要是紀念誰的降生？", options: ["摩西", "大衛", "耶穌基督", "保羅"], answer: 2, note: "" },
+          { q: "耶穌出生在哪裡？", options: ["耶路撒冷", "伯利恆", "拿撒勒", "埃及"], answer: 1, note: "" },
+          { q: "耶穌出生後被放在哪裡？", options: ["聖殿", "王宮", "馬槽", "羊圈"], answer: 2, note: "" },
+          { q: "向馬利亞報喜訊的是哪位天使？", options: ["米迦勒", "加百列", "加百農", "撒母耳"], answer: 1, note: "" },
+          { q: "耶穌另一個名字「以馬內利」是甚麼意思？", options: ["神必拯救", "神與我們同在", "和平之君", "天國臨近"], answer: 1, note: "" },
+          { q: "東方博士獻上哪三樣禮物？", options: ["黃金、乳香、沒藥", "金銀銅", "牛羊乳酪", "珍珠寶石"], answer: 0, note: "★ 恭喜通過第一安全線：$5,000！" },
+          { q: "希律王死後，約瑟一家定居在哪一城？", options: ["耶路撒冷", "伯利恆", "拿撒勒", "迦百農"], answer: 2, note: "" },
+          { q: "舊約哪位先知預言：「必有童女懷孕生子」？", options: ["耶利米", "但以理", "以西結", "以賽亞"], answer: 3, note: "" },
+          { q: "耶穌 12 歲時與父母到耶路撒冷，後來在哪裡被找到？", options: ["會堂", "聖殿", "客店", "市場"], answer: 1, note: "" },
+          { q: "東方博士因為甚麼來尋找耶穌？", options: ["天使引領", "希律通知", "看見星", "猶太人邀請"], answer: 2, note: "★ 恭喜通過第二安全線：$100,000！" },
+          { q: "馬太福音把耶穌家譜分成三個十四代，正確次序是：", options: ["亞伯拉罕 → 摩西 → 基督", "亞伯拉罕 → 大衛 → 被擄巴比倫 → 基督", "大衛 → 所羅門 → 彼得", "挪亞 → 亞伯拉罕 → 保羅"], answer: 1, note: "" },
+          { q: "東方博士所獻的「沒藥」，在基督教傳統中常象徵甚麼？", options: ["君王權柄", "豐盛財富", "復活能力", "受死與埋葬"], answer: 3, note: "🏆 恭喜晉身百萬富翁：$1,000,000！" }
+        ],
+        tiebreakers: [
+          { q: "聖經有沒有記載耶穌出生是 12 月 25 日？", options: ["有", "沒有"], answer: 1, note: "聖經沒有記載耶穌出生的具體日期。" },
+          { q: "聖經有否記載東方博士有三位？", options: ["有", "沒有"], answer: 1, note: "聖經只記載了三樣禮物，並沒有記載博士的人數。" },
+          { q: "聖經中哪兩卷福音書詳細記載耶穌降生？", options: ["馬太福音、馬可福音", "馬太福音、路加福音", "馬可福音、約翰福音", "路加福音、約翰福音"], answer: 1, note: "只有馬太福音與路加福音詳細記載耶穌降生。" }
+        ]
+      },
+      A: {
+        name: "版本 A · 前半部原稿",
+        questions: [
+          { q: "聖誕節主要紀念誰的降生？", options: ["摩西", "大衛", "耶穌基督", "保羅"], answer: 2, note: "" },
+          { q: "耶穌出生在哪裡？", options: ["耶路撒冷", "伯利恆", "拿撒勒", "埃及"], answer: 1, note: "" },
+          { q: "耶穌出生後放在哪裡？", options: ["王宮", "聖殿", "馬槽", "牧羊人家中"], answer: 2, note: "" },
+          { q: "耶穌肉身的母親是誰？", options: ["馬大", "馬利亞", "以利沙伯", "亞拿"], answer: 1, note: "" },
+          { q: "哪位天使向馬利亞報喜？", options: ["米迦勒", "加百列", "拉斐爾", "撒拉弗"], answer: 1, note: "" },
+          { q: "東方博士獻上哪三樣禮物？", options: ["金銀銅", "黃金、乳香、沒藥", "牛羊鴿子", "珍珠翡翠寶石"], answer: 1, note: "★ 恭喜通過第一保障位：$5,000！" },
+          { q: "「以馬內利」是甚麼意思？", options: ["神是愛", "神是王", "神與我們同在", "神賜平安"], answer: 2, note: "" },
+          { q: "希律王死後，約瑟一家定居在哪一座城？", options: ["耶路撒冷", "伯利恆", "迦百農", "拿撒勒"], answer: 3, note: "" },
+          { q: "舊約哪位先知預言童女懷孕生子？", options: ["耶利米", "但以理", "以賽亞", "以西結"], answer: 2, note: "" },
+          { q: "當耶穌十二歲時，父母在哪裡找到祂？", options: ["會堂", "聖殿", "伯大尼", "伯利恆"], answer: 1, note: "★ 恭喜通過第二保障位：$100,000！" },
+          { q: "馬太福音將耶穌家譜分為三個十四代，下列哪一組正確？", options: ["亞伯拉罕 → 摩西 → 大衛", "大衛 → 約書亞 → 基督", "亞伯拉罕 → 大衛 → 被擄巴比倫 → 基督", "挪亞 → 亞伯拉罕 → 大衛"], answer: 2, note: "" },
+          { q: "東方博士獻上的「沒藥」，在基督教傳統神學中象徵甚麼？", options: ["王權", "財富", "聖潔", "耶穌將來受死與埋葬"], answer: 3, note: "🏆 恭喜晉身百萬富翁：$1,000,000！" }
+        ],
+        tiebreakers: [
+          { q: "聖經有否記載耶穌在 12 月 25 日出生？", options: ["有", "沒有"], answer: 1, note: "聖經沒有記載耶穌出生的具體日期。" }
+        ]
+      }
+    };
+
+    const AUDIO_FILES = [
+      "opening.wav", "lets_play.wav", "lets_play_million.wav",
+      "q_low.wav", "q_mid.wav", "q_high.wav", "q_million.wav",
+      "final_mid.wav", "final_million.wav",
+      "win_low.wav", "win_safe.wav", "win_high.wav", "win_million.wav",
+      "lose.wav", "lose_million.wav",
+      "lifeline_5050.wav", "lifeline_audience.wav", "lifeline_timer.wav"
+    ];
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    // Pure State Machine Engine (exported on window for headless QA & fuzz testing)
+    class MillionaireEngine {
+      constructor(banks) {
+        this.banks = deepClone(banks || DEFAULT_BANKS);
+        this.version = "B";
+        this.screen = "title"; // 'title' | 'play'
+        this.mode = "main";    // 'main' | 'tiebreaker'
+        this.index = 0;        // 0..11 for main, 0..N-1 for tiebreaker
+        this.phase = "question"; // 'question' | 'locked' | 'revealed'
+        this.selectedIndex = null;
+        this.eliminated = [];
+        this.passedLevels = new Set();
+        this.lifelinesUsedThisQ = { fifty: false, team: false, pastor: false };
+        this.lifelinesUsedGlobal = { fifty: false, team: false, pastor: false };
+        this.config = {
+          timerSec: 15,
+          autoTimer: false,
+          unlimitedLifelines: true,
+          audioMode: "original",
+          muted: false
+        };
+      }
+
+      getActiveBank() {
+        return this.banks[this.version] || this.banks.B;
+      }
+
+      getCurrentItem() {
+        const bank = this.getActiveBank();
+        const list = this.mode === "tiebreaker" ? bank.tiebreakers : bank.questions;
+        if (!list || list.length === 0) return null;
+        const safeIdx = Math.max(0, Math.min(this.index, list.length - 1));
+        this.index = safeIdx;
+        return list[safeIdx];
+      }
+
+      setVersion(ver) {
+        if (ver !== "A" && ver !== "B") return false;
+        this.version = ver;
+        this.mode = "main";
+        this.index = 0;
+        this.passedLevels.clear();
+        this.resetQuestionState();
+        this.lifelinesUsedGlobal = { fifty: false, team: false, pastor: false };
+        return true;
+      }
+
+      resetQuestionState() {
+        this.phase = "question";
+        this.selectedIndex = null;
+        this.eliminated = [];
+        this.lifelinesUsedThisQ = { fifty: false, team: false, pastor: false };
+      }
+
+      startGame() {
+        this.screen = "play";
+        this.mode = "main";
+        this.index = 0;
+        this.passedLevels.clear();
+        this.lifelinesUsedGlobal = { fifty: false, team: false, pastor: false };
+        this.resetQuestionState();
+      }
+
+      goToMain(idx) {
+        const len = this.getActiveBank().questions.length;
+        if (idx < 0 || idx >= len) return false;
+        this.screen = "play";
+        this.mode = "main";
+        this.index = idx;
+        this.resetQuestionState();
+        return true;
+      }
+
+      goToTiebreaker(idx) {
+        const list = this.getActiveBank().tiebreakers || [];
+        if (idx < 0 || idx >= list.length) return false;
+        this.screen = "play";
+        this.mode = "tiebreaker";
+        this.index = idx;
+        this.resetQuestionState();
+        return true;
+      }
+
+      nextQuestion() {
+        const bank = this.getActiveBank();
+        if (this.mode === "main") {
+          if (this.index < bank.questions.length - 1) {
+            this.index++;
+            this.resetQuestionState();
+            return { moved: true, mode: "main", index: this.index };
+          }
+          return { moved: false, reason: "end_of_main" };
+        } else {
+          if (this.index < bank.tiebreakers.length - 1) {
+            this.index++;
+            this.resetQuestionState();
+            return { moved: true, mode: "tiebreaker", index: this.index };
+          }
+          return { moved: false, reason: "end_of_tiebreaker" };
+        }
+      }
+
+      prevQuestion() {
+        if (this.index > 0) {
+          this.index--;
+          this.resetQuestionState();
+          return { moved: true, mode: this.mode, index: this.index };
+        }
+        return { moved: false };
+      }
+
+      lockOption(optIdx) {
+        if (this.phase === "revealed") return { ok: false, reason: "already_revealed" };
+        const item = this.getCurrentItem();
+        if (!item || optIdx < 0 || optIdx >= item.options.length) return { ok: false, reason: "invalid_option" };
+        if (this.eliminated.includes(optIdx)) return { ok: false, reason: "eliminated" };
+        if (this.phase === "locked" && this.selectedIndex === optIdx) {
+          this.phase = "question";
+          this.selectedIndex = null;
+          return { ok: true, action: "unlocked" };
+        }
+        this.phase = "locked";
+        this.selectedIndex = optIdx;
+        return { ok: true, action: "locked", optIdx };
+      }
+
+      revealAnswer(direct = false) {
+        const item = this.getCurrentItem();
+        if (!item) return { ok: false };
+        if (this.phase === "revealed") return { ok: false, reason: "already_revealed" };
+        if (!direct && this.selectedIndex === null) direct = true;
+        this.phase = "revealed";
+        const isCorrect = direct ? true : (this.selectedIndex === item.answer);
+        if (this.mode === "main" && isCorrect) this.passedLevels.add(this.index);
+        return {
+          ok: true,
+          direct,
+          isCorrect,
+          correctIndex: item.answer,
+          selectedIndex: this.selectedIndex,
+          isSafeHaven: this.mode === "main" && (this.index === 5 || this.index === 9),
+          isMillionWin: this.mode === "main" && this.index === 11 && isCorrect
+        };
+      }
+
+      canUseLifeline(type) {
+        if (this.phase === "revealed") return false;
+        if (type === "fifty" && this.lifelinesUsedThisQ.fifty) return false;
+        if (!this.config.unlimitedLifelines && this.lifelinesUsedGlobal[type]) return false;
+        return true;
+      }
+
+      useFiftyFifty(rng = Math.random) {
+        if (!this.canUseLifeline("fifty")) return { ok: false };
+        const item = this.getCurrentItem();
+        if (!item) return { ok: false };
+        const wrongs = [];
+        for (let i = 0; i < item.options.length; i++) {
+          if (i !== item.answer && !this.eliminated.includes(i)) wrongs.push(i);
+        }
+        const removeCount = item.options.length <= 2 ? 1 : Math.min(2, wrongs.length);
+        for (let i = wrongs.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [wrongs[i], wrongs[j]] = [wrongs[j], wrongs[i]];
+        }
+        const toRemove = wrongs.slice(0, removeCount);
+        this.eliminated = [...this.eliminated, ...toRemove];
+        if (this.selectedIndex !== null && this.eliminated.includes(this.selectedIndex)) {
+          this.selectedIndex = null;
+          this.phase = "question";
+        }
+        this.lifelinesUsedThisQ.fifty = true;
+        this.lifelinesUsedGlobal.fifty = true;
+        return { ok: true, eliminated: toRemove };
+      }
+
+      useLifeline(type) {
+        if (type === "fifty") return this.useFiftyFifty();
+        if (!this.canUseLifeline(type)) return { ok: false };
+        this.lifelinesUsedThisQ[type] = true;
+        this.lifelinesUsedGlobal[type] = true;
+        return { ok: true, type };
+      }
+
+      validateAndLoadBankJson(rawText) {
+        let parsed;
+        try { parsed = JSON.parse(rawText); } catch (e) { return { ok: false, error: "JSON 格式錯誤" }; }
+        if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+          return { ok: false, error: "必須包含非空的 questions 陣列" };
+        }
+        const cleanQs = [];
+        for (let i = 0; i < parsed.questions.length; i++) {
+          const it = parsed.questions[i];
+          if (!it || typeof it.q !== "string" || !it.q.trim() || !Array.isArray(it.options) || it.options.length < 2) {
+            return { ok: false, error: `第 ${i + 1} 題格式不完整` };
+          }
+          const ans = Number(it.answer);
+          if (!Number.isInteger(ans) || ans < 0 || ans >= it.options.length) {
+            return { ok: false, error: `第 ${i + 1} 題正確答案索引無效` };
+          }
+          cleanQs.push({
+            q: it.q.trim(),
+            options: it.options.map(o => String(o ?? "").trim()),
+            answer: ans,
+            note: typeof it.note === "string" ? it.note.trim() : ""
+          });
+        }
+        const cleanTbs = [];
+        if (Array.isArray(parsed.tiebreakers)) {
+          for (let i = 0; i < parsed.tiebreakers.length; i++) {
+            const it = parsed.tiebreakers[i];
+            if (!it || typeof it.q !== "string" || !Array.isArray(it.options) || it.options.length < 2) continue;
+            const ans = Number(it.answer);
+            if (!Number.isInteger(ans) || ans < 0 || ans >= it.options.length) continue;
+            cleanTbs.push({
+              q: it.q.trim(),
+              options: it.options.map(o => String(o ?? "").trim()),
+              answer: ans,
+              note: typeof it.note === "string" ? it.note.trim() : ""
+            });
+          }
+        }
+        this.banks[this.version] = {
+          name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim() : this.getActiveBank().name,
+          questions: cleanQs,
+          tiebreakers: cleanTbs
+        };
+        this.mode = "main";
+        this.index = 0;
+        this.resetQuestionState();
+        return { ok: true, count: cleanQs.length, tbCount: cleanTbs.length };
+      }
+    }
+
+    window.MillionaireEngine = MillionaireEngine;
+    window.DEFAULT_BANKS = DEFAULT_BANKS;
+
+    // Hybrid Audio Engine: Original Millionaire audio/*.wav with automatic Web Audio API fallback
+    class SoundController {
+      constructor(engine) {
+        this.engine = engine;
+        this.currentBgm = null;
+        this.currentSfx = null;
+        this.audioCache = {};
+        this.ctx = null;
+      }
+
+      getAudioCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      stopAll() {
+        if (this.currentBgm) {
+          try { this.currentBgm.pause(); this.currentBgm.currentTime = 0; } catch (_) {}
+          this.currentBgm = null;
+        }
+        if (this.currentSfx) {
+          try { this.currentSfx.pause(); this.currentSfx.currentTime = 0; } catch (_) {}
+          this.currentSfx = null;
+        }
+      }
+
+      stopBgm() {
+        if (this.currentBgm) {
+          try { this.currentBgm.pause(); this.currentBgm.currentTime = 0; } catch (_) {}
+          this.currentBgm = null;
+        }
+      }
+
+      playFile(name, { loop = false, isBgm = false, fallbackType = "chime" } = {}) {
+        if (this.engine.config.muted) return;
+        if (isBgm) this.stopBgm();
+        else if (this.currentSfx) {
+          try { this.currentSfx.pause(); this.currentSfx.currentTime = 0; } catch (_) {}
+        }
+
+        if (this.engine.config.audioMode === "synth") {
+          this.playSynth(fallbackType);
+          return;
+        }
+
+        const key = `${name}_${isBgm ? "bgm" : "sfx"}`;
+        let el = this.audioCache[key];
+        if (!el) {
+          el = new Audio(`audio/${name}.wav`);
+          el.preload = "auto";
+          this.audioCache[key] = el;
+        }
+        el.loop = loop;
+        el.currentTime = 0;
+        el.volume = isBgm ? 0.68 : 0.94;
+        if (isBgm) this.currentBgm = el;
+        else this.currentSfx = el;
+
+        const playPromise = el.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            this.playSynth(fallbackType);
+          });
+        }
+      }
+
+      playQuestionBgm(mode, idx) {
+        if (mode === "tiebreaker" || idx === 10) {
+          this.playFile("q_high", { loop: true, isBgm: true, fallbackType: "bgm" });
+        } else if (idx >= 11) {
+          this.playFile("q_million", { loop: true, isBgm: true, fallbackType: "bgm" });
+        } else if (idx >= 6) {
+          this.playFile("q_mid", { loop: true, isBgm: true, fallbackType: "bgm" });
+        } else {
+          this.playFile("q_low", { loop: true, isBgm: true, fallbackType: "bgm" });
+        }
+      }
+
+      playLock(mode, idx) {
+        this.stopBgm();
+        const track = (mode === "tiebreaker" || idx >= 10) ? "final_million" : "final_mid";
+        this.playFile(track, { loop: false, isBgm: false, fallbackType: "lock" });
+      }
+
+      playReveal(res, mode, idx) {
+        this.stopAll();
+        if (res.isMillionWin) {
+          this.playFile("win_million", { fallbackType: "million" });
+        } else if (res.isCorrect) {
+          if (res.isSafeHaven) this.playFile("win_safe", { fallbackType: "win" });
+          else if (mode === "tiebreaker" || idx >= 6) this.playFile("win_high", { fallbackType: "win" });
+          else this.playFile("win_low", { fallbackType: "win" });
+        } else {
+          const loseTrack = (mode === "main" && idx >= 11) ? "lose_million" : "lose";
+          this.playFile(loseTrack, { fallbackType: "lose" });
+        }
+      }
+
+      playTick(urgent = false) {
+        if (this.engine.config.muted) return;
+        const ctx = this.getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = urgent ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(urgent ? 980 : 660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.09);
+      }
+
+      playSynth(type) {
+        const ctx = this.getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const playTone = (freq, start, dur, wave = "triangle", vol = 0.14) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + start);
+          g.gain.setValueAtTime(vol, now + start);
+          g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.02);
+        };
+
+        if (type === "lock") {
+          playTone(130.8, 0, 0.55, "sawtooth", 0.14);
+          playTone(196.0, 0.05, 0.55, "triangle", 0.12);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.08, 0.35, "triangle", 0.15));
+        } else if (type === "million") {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => playTone(f, i * 0.1, 0.55, "triangle", 0.16));
+        } else if (type === "lose") {
+          playTone(233.08, 0, 0.35, "sawtooth", 0.13);
+          playTone(174.61, 0.25, 0.65, "sawtooth", 0.14);
+        } else if (type === "fifty") {
+          playTone(880, 0, 0.15, "sine", 0.14);
+          playTone(587.3, 0.12, 0.25, "sine", 0.14);
+        } else if (type === "bgm") {
+          playTone(110, 0, 0.4, "sine", 0.08);
+        } else {
+          playTone(440, 0, 0.25, "triangle", 0.12);
+        }
+      }
+    }
+
+    // Main UI Controller
+    (() => {
+      const STORAGE_KEY = "christmas_millionaire_state_v1";
+      const engine = new MillionaireEngine(DEFAULT_BANKS);
+      const sound = new SoundController(engine);
+      let wakeLock = null;
+
+      // Tracked Timers (prevents stale setTimeout callbacks / audio overlap)
+      let qTimerInterval = null;
+      let qTimeLeft = 15;
+      let qTimerRunning = false;
+
+      let llTimerInterval = null;
+      let llTimeLeft = 15;
+      let llTimerRunning = false;
+
+      let pendingTransitionTimer = null;
+      let pendingCelebrationTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function clearPendingTimers() {
+        if (pendingTransitionTimer) { clearTimeout(pendingTransitionTimer); pendingTransitionTimer = null; }
+        if (pendingCelebrationTimer) { clearTimeout(pendingCelebrationTimer); pendingCelebrationTimer = null; }
+      }
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      async function requestWakeLock() {
+        try {
+          if ("wakeLock" in navigator) {
+            wakeLock = await navigator.wakeLock.request("screen");
+          }
+        } catch (_) {}
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && engine.screen === "play") {
+          requestWakeLock();
+        }
+      });
+
+      function persistState() {
+        const payload = {
+          version: engine.version,
+          mode: engine.mode,
+          index: engine.index,
+          passedLevels: Array.from(engine.passedLevels),
+          config: engine.config,
+          banks: engine.banks
+        };
+        safeStorage.set(STORAGE_KEY, JSON.stringify(payload));
+      }
+
+      function restoreState() {
+        const raw = safeStorage.get(STORAGE_KEY);
+        if (!raw) return;
+        try {
+          const data = JSON.parse(raw);
+          if (data.banks && data.banks.A && data.banks.B) engine.banks = data.banks;
+          if (data.config) engine.config = { ...engine.config, ...data.config };
+          if (data.version === "A" || data.version === "B") engine.version = data.version;
+          if (data.mode === "main" || data.mode === "tiebreaker") engine.mode = data.mode;
+          if (Number.isInteger(data.index)) engine.index = data.index;
+          if (Array.isArray(data.passedLevels)) engine.passedLevels = new Set(data.passedLevels);
+        } catch (_) {}
+        qTimeLeft = Number(engine.config.timerSec) || 0;
+      }
+
+      // Main Question Timer
+      function stopQTimer() {
+        clearInterval(qTimerInterval);
+        qTimerInterval = null;
+        qTimerRunning = false;
+        renderTimer();
+      }
+
+      function resetQTimer() {
+        stopQTimer();
+        qTimeLeft = Number(engine.config.timerSec) || 0;
+        renderTimer();
+      }
+
+      function toggleQTimer() {
+        if (Number(engine.config.timerSec) <= 0) {
+          showToast("目前已在設定關閉每題倒數");
+          return;
+        }
+        if (qTimerRunning) {
+          stopQTimer();
+        } else {
+          if (qTimeLeft <= 0) qTimeLeft = Number(engine.config.timerSec);
+          qTimerRunning = true;
+          renderTimer();
+          qTimerInterval = setInterval(() => {
+            qTimeLeft--;
+            if (qTimeLeft > 0) {
+              sound.playTick(qTimeLeft <= 3);
+              renderTimer();
+            } else {
+              qTimeLeft = 0;
+              stopQTimer();
+              sound.playSynth("lose");
+              showToast("⏰ 時間到！請各組立即作答");
+            }
+          }, 1000);
+        }
+      }
+
+      function renderTimer() {
+        const ring = $("timerDisplay");
+        const toggleBtn = $("btnTimerToggle");
+        const maxSec = Number(engine.config.timerSec) || 0;
+        ring.classList.remove("warning", "danger", "off");
+        if (maxSec <= 0) {
+          ring.textContent = "關閉";
+          ring.classList.add("off");
+          toggleBtn.textContent = "—";
+          return;
+        }
+        ring.textContent = String(qTimeLeft);
+        if (qTimeLeft <= 3 && qTimeLeft > 0) ring.classList.add("danger");
+        else if (qTimeLeft <= 5 && qTimeLeft > 0) ring.classList.add("warning");
+        toggleBtn.textContent = qTimerRunning ? "⏸ 暫停" : "▶ 開始";
+      }
+
+      // Lifeline Overlay Timer (問團友 15s / 問牧者)
+      function stopLlTimer() {
+        clearInterval(llTimerInterval);
+        llTimerInterval = null;
+        llTimerRunning = false;
+        $("btnLlClockToggle").textContent = "▶ 繼續";
+      }
+
+      function openLifelineOverlay(type) {
+        clearPendingTimers();
+        stopQTimer();
+        const overlay = $("lifelineOverlay");
+        const clock = $("llOverlayClock");
+        const toggleBtn = $("btnLlClockToggle");
+        clock.classList.remove("danger");
+
+        if (type === "team") {
+          $("llOverlayTitle").textContent = "👥 問團友 · 15 秒討論時間";
+          $("llOverlaySub").textContent = "全組團友可即時討論 15 秒，時間到請立即作答！";
+          clock.classList.remove("hidden");
+          toggleBtn.classList.remove("hidden");
+          llTimeLeft = 15;
+          clock.textContent = "15";
+          sound.stopAll();
+          sound.playFile("lifeline_timer", { fallbackType: "bgm" });
+          overlay.classList.add("open");
+          startLlTimer();
+        } else {
+          $("llOverlayTitle").textContent = "🙏 問牧者 · 導師提示時間";
+          $("llOverlaySub").textContent = "邀請牧者或導師為本組提供一個關鍵提示！";
+          clock.classList.add("hidden");
+          toggleBtn.classList.add("hidden");
+          sound.stopAll();
+          sound.playFile("lifeline_audience", { fallbackType: "chime" });
+          overlay.classList.add("open");
+        }
+      }
+
+      function startLlTimer() {
+        clearInterval(llTimerInterval);
+        llTimerRunning = true;
+        $("btnLlClockToggle").textContent = "⏸ 暫停";
+        llTimerInterval = setInterval(() => {
+          llTimeLeft--;
+          const clock = $("llOverlayClock");
+          clock.textContent = String(Math.max(0, llTimeLeft));
+          if (llTimeLeft <= 3 && llTimeLeft > 0) clock.classList.add("danger");
+          if (llTimeLeft <= 0) {
+            stopLlTimer();
+            sound.playSynth("lose");
+            showToast("⏰ 15 秒討論時間結束！");
+          }
+        }, 1000);
+      }
+
+      function closeLifelineOverlay() {
+        stopLlTimer();
+        $("lifelineOverlay").classList.remove("open");
+        sound.stopAll();
+        if (engine.screen === "play" && engine.phase === "question") {
+          sound.playQuestionBgm(engine.mode, engine.index);
+        }
+      }
+
+      // Render Functions
+      function renderAll() {
+        const muteBtn = $("btnMute");
+        muteBtn.textContent = engine.config.muted ? "🔇 已靜音" : "🔊 音效開";
+        muteBtn.classList.toggle("muted", engine.config.muted);
+
+        $("titleScreen").classList.toggle("hidden", engine.screen !== "title");
+        $("gameStage").classList.toggle("hidden", engine.screen !== "play");
+
+        if (engine.screen === "play") {
+          renderStage();
+          renderMoneyTree();
+          renderTimer();
+        }
+      }
+
+      function renderStage() {
+        const bank = engine.getActiveBank();
+        const item = engine.getCurrentItem();
+        if (!item) return;
+
+        const kicker = $("levelKicker");
+        const prize = $("levelPrize");
+        const qOuter = $("questionHexOuter");
+        prize.classList.remove("safe-haven");
+        qOuter.classList.remove("million-glow");
+
+        if (engine.mode === "tiebreaker") {
+          kicker.textContent = `⚡ 終極決勝局 · 第 ${engine.index + 1} 題 / 共 ${bank.tiebreakers.length} 題`;
+          prize.textContent = "冠亞季軍決勝題";
+          qOuter.classList.add("million-glow");
+        } else {
+          const rung = PRIZE_LADDER[engine.index] || { level: engine.index + 1, amount: `第 ${engine.index + 1} 關` };
+          const safeTag = rung.safe ? " · ★ 安全保障位" : (rung.million ? " · 🏆 百萬終極題" : "");
+          kicker.textContent = `第 ${rung.level} 關 / 共 ${bank.questions.length} 關${safeTag}`;
+          prize.textContent = rung.amount;
+          if (rung.safe || rung.million) prize.classList.add("safe-haven");
+          if (rung.million) qOuter.classList.add("million-glow");
+        }
+
+        $("questionText").textContent = item.q;
+        const noteEl = $("questionNote");
+        if (engine.phase === "revealed" && item.note) {
+          noteEl.textContent = item.note;
+          noteEl.classList.add("visible");
+        } else {
+          noteEl.textContent = "";
+          noteEl.classList.remove("visible");
+        }
+
+        const llMap = [
+          { id: "btnLife5050", key: "fifty" },
+          { id: "btnLifeTeam", key: "team" },
+          { id: "btnLifePastor", key: "pastor" }
+        ];
+        llMap.forEach(({ id, key }) => {
+          const btn = $(id);
+          btn.disabled = !engine.canUseLifeline(key);
+          btn.classList.toggle("used-this-q", engine.lifelinesUsedThisQ[key]);
+        });
+
+        const grid = $("optionsGrid");
+        const letters = ["A", "B", "C", "D"];
+        grid.innerHTML = item.options.map((optText, i) => {
+          const classes = ["option-hex-outer"];
+          if (engine.eliminated.includes(i)) classes.push("eliminated");
+          if (engine.phase === "locked" && engine.selectedIndex === i) classes.push("locked");
+          if (engine.phase === "revealed") {
+            classes.push("disabled-opt");
+            if (i === item.answer) classes.push("correct");
+            else if (engine.selectedIndex === i) classes.push("wrong");
+          }
+          return `
+            <div class="${classes.join(" ")}" data-opt="${i}">
+              <button class="option-btn" type="button" data-opt="${i}" ${engine.eliminated.includes(i) ? "disabled" : ""}>
+                <span class="opt-diamond">◆</span>
+                <span class="opt-letter">${letters[i] || (i + 1)}:</span>
+                <span class="opt-text">${escapeHtml(optText)}</span>
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        $("btnPrevQ").disabled = engine.index === 0;
+        const listLen = engine.mode === "tiebreaker" ? bank.tiebreakers.length : bank.questions.length;
+        $("btnNextQ").disabled = engine.index >= listLen - 1;
+        $("btnConfirmReveal").classList.toggle("hidden", engine.phase !== "locked");
+        $("btnDirectReveal").classList.toggle("hidden", engine.phase === "revealed");
+      }
+
+      function renderMoneyTree() {
+        const bank = engine.getActiveBank();
+        const listEl = $("moneyTreeList");
+        const rows = [];
+        for (let i = bank.questions.length - 1; i >= 0; i--) {
+          const rung = PRIZE_LADDER[i] || { level: i + 1, amount: `Q${i + 1}`, safe: false, million: false };
+          const cls = ["rung"];
+          if (rung.safe) cls.push("safe");
+          if (rung.million) cls.push("million");
+          if (engine.passedLevels.has(i)) cls.push("passed");
+          if (engine.mode === "main" && engine.index === i) cls.push("current");
+          const star = rung.million ? "🏆" : (rung.safe ? "★" : "◆");
+          rows.push(`
+            <button class="${cls.join(" ")}" data-jump-main="${i}" type="button">
+              <span class="rung-num">${rung.level} ${star}</span>
+              <span>${escapeHtml(rung.amount)}</span>
+            </button>
+          `);
+        }
+        listEl.innerHTML = rows.join("");
+
+        const tbEl = $("tiebreakerBtns");
+        const tbs = bank.tiebreakers || [];
+        tbEl.innerHTML = tbs.map((_, idx) => {
+          const active = engine.mode === "tiebreaker" && engine.index === idx ? "active" : "";
+          return `<button class="tb-btn ${active}" data-jump-tb="${idx}" type="button">決勝 ${idx + 1}</button>`;
+        }).join("");
+      }
+
+      function enterQuestionAudioAndTimer() {
+        clearPendingTimers();
+        resetQTimer();
+        if (engine.mode === "main" && engine.index === 11) {
+          sound.stopAll();
+          sound.playFile("lets_play_million", { fallbackType: "bgm" });
+          pendingTransitionTimer = setTimeout(() => {
+            pendingTransitionTimer = null;
+            if (engine.screen === "play" && engine.mode === "main" && engine.index === 11 && engine.phase === "question" && !$("lifelineOverlay").classList.contains("open")) {
+              sound.playQuestionBgm("main", 11);
+            }
+          }, 4200);
+        } else {
+          sound.playQuestionBgm(engine.mode, engine.index);
+        }
+        if (engine.config.autoTimer && Number(engine.config.timerSec) > 0) {
+          toggleQTimer();
+        }
+      }
+
+      function handleLock(optIdx) {
+        const res = engine.lockOption(optIdx);
+        if (!res.ok) return;
+        clearPendingTimers();
+        if (res.action === "locked") {
+          stopQTimer();
+          sound.playLock(engine.mode, engine.index);
+        } else {
+          sound.stopAll();
+          sound.playQuestionBgm(engine.mode, engine.index);
+        }
+        renderStage();
+      }
+
+      function handleReveal(direct = false) {
+        const res = engine.revealAnswer(direct);
+        if (!res.ok) return;
+        clearPendingTimers();
+        stopQTimer();
+        sound.playReveal(res, engine.mode, engine.index);
+        persistState();
+        renderAll();
+        if (res.isMillionWin) {
+          pendingCelebrationTimer = setTimeout(() => {
+            pendingCelebrationTimer = null;
+            if (engine.screen === "play" && engine.mode === "main" && engine.index === 11) {
+              $("celebrationOverlay").classList.add("open");
+            }
+          }, 900);
+        }
+      }
+
+      function openModal(id) {
+        if (id === "settingsModal") {
+          $("selVersion").value = engine.version;
+          $("selTimerSec").value = String(engine.config.timerSec);
+          $("chkAutoTimer").checked = !!engine.config.autoTimer;
+          $("chkUnlimitedLife").checked = !!engine.config.unlimitedLifelines;
+          $("selAudioMode").value = engine.config.audioMode;
+          $("jsonBankEditor").value = JSON.stringify(engine.getActiveBank(), null, 2);
+        }
+        $(id).classList.add("open");
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        $("celebrationOverlay").classList.remove("open");
+        if ($("lifelineOverlay").classList.contains("open")) closeLifelineOverlay();
+      }
+
+      function startShowWithIntro(delayMs = 2800) {
+        clearPendingTimers();
+        requestWakeLock();
+        engine.startGame();
+        persistState();
+        renderAll();
+        sound.stopAll();
+        sound.playFile("lets_play", { fallbackType: "bgm" });
+        pendingTransitionTimer = setTimeout(() => {
+          pendingTransitionTimer = null;
+          if (engine.screen === "play" && engine.phase === "question" && !$("lifelineOverlay").classList.contains("open")) {
+            enterQuestionAudioAndTimer();
+          }
+        }, delayMs);
+      }
+
+      // Event Bindings
+      function bindEvents() {
+        $("brandHomeBtn").addEventListener("click", () => {
+          clearPendingTimers();
+          stopQTimer();
+          sound.stopAll();
+          engine.screen = "title";
+          renderAll();
+        });
+
+        $("btnMute").addEventListener("click", () => {
+          engine.config.muted = !engine.config.muted;
+          if (engine.config.muted) {
+            clearPendingTimers();
+            sound.stopAll();
+          } else if (engine.screen === "play" && engine.phase === "question" && !$("lifelineOverlay").classList.contains("open")) {
+            sound.playQuestionBgm(engine.mode, engine.index);
+          }
+          persistState();
+          renderAll();
+        });
+
+        $("btnRules").addEventListener("click", () => openModal("rulesModal"));
+        $("btnSettings").addEventListener("click", () => openModal("settingsModal"));
+        $("btnHost").addEventListener("click", () => openModal("hostModal"));
+
+        $("btnRestart").addEventListener("click", () => {
+          if (!confirm("確定要重新開始遊戲並重設所有關卡進度？")) return;
+          stopQTimer();
+          startShowWithIntro(2600);
+          showToast("🔄 已重新開始遊戲！");
+        });
+
+        $("btnPlayOpening").addEventListener("click", () => {
+          clearPendingTimers();
+          sound.stopAll();
+          sound.playFile("opening", { isBgm: true, fallbackType: "bgm" });
+          showToast("🎵 正在播放原版開場主題曲");
+        });
+
+        $("btnStartGame").addEventListener("click", () => startShowWithIntro(2800));
+
+        $("optionsGrid").addEventListener("click", (e) => {
+          const target = e.target.closest("[data-opt]");
+          if (!target) return;
+          handleLock(Number(target.dataset.opt));
+        });
+
+        $("moneyTreeList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-jump-main]");
+          if (!btn) return;
+          engine.goToMain(Number(btn.dataset.jumpMain));
+          persistState();
+          renderAll();
+          enterQuestionAudioAndTimer();
+        });
+
+        $("tiebreakerBtns").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-jump-tb]");
+          if (!btn) return;
+          engine.goToTiebreaker(Number(btn.dataset.jumpTb));
+          persistState();
+          renderAll();
+          enterQuestionAudioAndTimer();
+        });
+
+        $("btnLife5050").addEventListener("click", () => {
+          const res = engine.useFiftyFifty();
+          if (!res.ok) return;
+          sound.playFile("lifeline_5050", { fallbackType: "fifty" });
+          renderStage();
+          showToast("⚡ 已使用 50:50 五五波！");
+        });
+
+        $("btnLifeTeam").addEventListener("click", () => {
+          const res = engine.useLifeline("team");
+          if (!res.ok) return;
+          renderStage();
+          openLifelineOverlay("team");
+        });
+
+        $("btnLifePastor").addEventListener("click", () => {
+          const res = engine.useLifeline("pastor");
+          if (!res.ok) return;
+          renderStage();
+          openLifelineOverlay("pastor");
+        });
+
+        $("btnLlClockToggle").addEventListener("click", () => {
+          if (llTimerRunning) stopLlTimer();
+          else if (llTimeLeft > 0) startLlTimer();
+        });
+        $("btnLlClose").addEventListener("click", closeLifelineOverlay);
+        $("btnCloseCelebration").addEventListener("click", () => $("celebrationOverlay").classList.remove("open"));
+
+        $("timerDisplay").addEventListener("click", toggleQTimer);
+        $("btnTimerToggle").addEventListener("click", toggleQTimer);
+        $("btnTimerReset").addEventListener("click", resetQTimer);
+
+        $("btnConfirmReveal").addEventListener("click", () => handleReveal(false));
+        $("btnDirectReveal").addEventListener("click", () => handleReveal(true));
+
+        $("btnNextQ").addEventListener("click", () => {
+          const res = engine.nextQuestion();
+          if (res.moved) {
+            persistState();
+            renderAll();
+            enterQuestionAudioAndTimer();
+          }
+        });
+
+        $("btnPrevQ").addEventListener("click", () => {
+          const res = engine.prevQuestion();
+          if (res.moved) {
+            persistState();
+            renderAll();
+            enterQuestionAudioAndTimer();
+          }
+        });
+
+        $("btnResetQ").addEventListener("click", () => {
+          engine.resetQuestionState();
+          renderAll();
+          enterQuestionAudioAndTimer();
+          showToast("↺ 已重設本題狀態");
+        });
+
+        document.querySelectorAll("[data-close]").forEach(btn => {
+          btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open"));
+        });
+        document.querySelectorAll(".modal-backdrop").forEach(bg => {
+          bg.addEventListener("click", (e) => {
+            if (e.target === bg) bg.classList.remove("open");
+          });
+        });
+
+        // Settings bindings
+        $("selVersion").addEventListener("change", (e) => {
+          engine.setVersion(e.target.value);
+          $("jsonBankEditor").value = JSON.stringify(engine.getActiveBank(), null, 2);
+          persistState();
+          renderAll();
+          showToast(`已切換至 ${engine.getActiveBank().name}`);
+        });
+
+        $("selTimerSec").addEventListener("change", (e) => {
+          engine.config.timerSec = Number(e.target.value);
+          resetQTimer();
+          persistState();
+        });
+
+        $("chkAutoTimer").addEventListener("change", (e) => {
+          engine.config.autoTimer = e.target.checked;
+          persistState();
+        });
+
+        $("chkUnlimitedLife").addEventListener("change", (e) => {
+          engine.config.unlimitedLifelines = e.target.checked;
+          persistState();
+          renderAll();
+        });
+
+        $("selAudioMode").addEventListener("change", (e) => {
+          engine.config.audioMode = e.target.value;
+          persistState();
+          showToast(e.target.value === "original" ? "已切換為原版音效模式" : "已切換為純合成音效模式");
+        });
+
+        $("btnApplyJson").addEventListener("click", () => {
+          const res = engine.validateAndLoadBankJson($("jsonBankEditor").value);
+          if (!res.ok) { showToast(`⚠️ ${res.error}`); return; }
+          persistState();
+          renderAll();
+          showToast(`✅ 已套用題庫（${res.count} 關 + ${res.tbCount} 決勝題）`);
+        });
+
+        $("btnExportJson").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(engine.getActiveBank(), null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `christmas-millionaire-${engine.version}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        $("btnRestoreDefault").addEventListener("click", () => {
+          engine.banks = deepClone(DEFAULT_BANKS);
+          $("jsonBankEditor").value = JSON.stringify(engine.getActiveBank(), null, 2);
+          persistState();
+          renderAll();
+          showToast("✅ 已還原雙版本預設題庫");
+        });
+
+        const dz = $("jsonDropzone");
+        dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+        dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+        dz.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dz.classList.remove("dragover");
+          const file = e.dataTransfer.files && e.dataTransfer.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            $("jsonBankEditor").value = String(reader.result || "");
+            const res = engine.validateAndLoadBankJson($("jsonBankEditor").value);
+            if (!res.ok) showToast(`⚠️ ${res.error}`);
+            else {
+              persistState();
+              renderAll();
+              showToast(`✅ 已匯入題庫（${res.count} 關）`);
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Host Panel controls
+        document.querySelectorAll("[data-sfx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.sfx;
+            if (key === "stop") { clearPendingTimers(); sound.stopAll(); showToast("🔇 已停止全部音效"); return; }
+            sound.playFile(key, { fallbackType: key.includes("win") ? "win" : "bgm" });
+          });
+        });
+
+        $("hostResetLifelines").addEventListener("click", () => {
+          engine.lifelinesUsedThisQ = { fifty: false, team: false, pastor: false };
+          engine.lifelinesUsedGlobal = { fifty: false, team: false, pastor: false };
+          renderAll();
+          showToast("♻️ 已重設全部三個救援錦囊");
+        });
+
+        $("hostDirectReveal").addEventListener("click", () => {
+          $("hostModal").classList.remove("open");
+          handleReveal(true);
+        });
+
+        $("hostFullscreen").addEventListener("click", () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+          else document.exitFullscreen?.().catch(() => {});
+        });
+
+        $("hostBackTitle").addEventListener("click", () => {
+          $("hostModal").classList.remove("open");
+          clearPendingTimers();
+          stopQTimer();
+          sound.stopAll();
+          engine.screen = "title";
+          renderAll();
+        });
+
+        // Keyboard shortcuts (guarded against INPUT/TEXTAREA/SELECT/contentEditable)
+        document.addEventListener("keydown", (e) => {
+          const tag = (e.target && e.target.tagName) || "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) {
+            return;
+          }
+          if (e.key === "Escape") { closeAllModals(); return; }
+          if (document.querySelector(".modal-backdrop.open") || $("lifelineOverlay").classList.contains("open")) {
+            return;
+          }
+          if (engine.screen !== "play") return;
+
+          if (e.code === "Space") { e.preventDefault(); toggleQTimer(); }
+          else if (e.key === "ArrowRight") { e.preventDefault(); $("btnNextQ").click(); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); $("btnPrevQ").click(); }
+          else if (e.key === "Enter") {
+            e.preventDefault();
+            if (engine.phase === "locked") handleReveal(false);
+            else if (engine.phase === "question") handleReveal(true);
+          } else if (e.key === "5") {
+            $("btnLife5050").click();
+          } else {
+            const keyMap = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+            const lower = e.key.toLowerCase();
+            if (lower in keyMap) handleLock(keyMap[lower]);
+          }
+        });
+
+        
+      }
+
+      restoreState();
+      bindEvents();
+      renderAll();
+    })();
+  </script></body></html>
